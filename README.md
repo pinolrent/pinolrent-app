@@ -1,68 +1,55 @@
-# Pinol Rent
-
-App para renta de vehiculos (Expo + React Native + TypeScript).
-
-## Setup
-
-```sh
-NODE_ENV=development npm install
-cp .env.example .env   # EXPO_PUBLIC_API_URL=http://localhost:8080
-```
-
-## Run
-
-```sh
-npm start        # expo start (elegir android/ios/web)
-npm run android
-npm run web
-```
-
-## Checks
-
-```sh
-npm run typecheck   # tsc --noEmit, puerta antes de cada commit
-npm run verify      # typecheck + los 7 flows (requiere API en EXPO_PUBLIC_API_URL)
-npm run verify:auth | verify:cars | verify:reservations | verify:notifications | verify:payments | verify:seller | verify:admin
-```
-
-Los flows usan usuarios únicos con auto-registro, funcionan contra una DB fresca. El flow de admin
-necesita que la API corra con la cuenta del allow-list:
-
-```sh
-# en pinolrent-api
-ADMIN_EMAILS=verify-admin@example.com make dev
-```
-
 ## Build
 
-Genera el APK instalable y el app bundle para Play Store desde GitHub Actions
-(`.github/workflows/build-release.yml`), con disparo manual. La compilación corre en el runner
-(`eas build --local`), así que no consume minutos de EAS.
+Genera los binarios de produccion desde GitHub Actions
+(`.github/workflows/build-release.yml`), con disparo manual:
+
+| Archivo                   | Formato            | Destino                                       |
+| ------------------------- | ------------------ | --------------------------------------------- |
+| `pinolrent-<version>.apk` | APK                | instalacion directa / sideload (no va a Play) |
+| `pinolrent-<version>.aab` | Android App Bundle | Play Store Console                            |
+
+La compilacion corre en el runner (`eas build --local`), asi que no consume minutos de EAS.
+
+iOS queda fuera: sacar un `.ipa` firmado pide una cuenta de Apple Developer Program (99 USD/anio) y
+solo se compila en macOS, asi que no hay job para eso. Cuando haya cuenta, el circuito es
+`eas credentials -p ios` una vez, un job en `macos-15` con
+`eas build -p ios --profile production --local` para el `.ipa`, y `eas submit -p ios` para subirlo.
+El `app.json` ya lleva `ios.buildNumber` y el permiso de fotos listos para ese dia.
 
 **Una sola vez, antes del primer build:**
 
 ```sh
-npm install -g eas-cli@18   # o usá npx eas-cli@18 en cada comando
-eas login                   # cuenta de expo.dev
-eas init                    # escribe el projectId real en app.json: commiteá ese cambio
-eas credentials -p android  # generá el keystore y dejaselo a EAS
+npm install -g eas-cli@18   # o usa npx eas-cli@18 en cada comando
+eas login                   # cuenta de expo.dev, la del owner "pinolrent"
+eas init                    # escribe el projectId real en app.json: commitea ese cambio
+eas credentials -p android  # genera el keystore y lo deja guardado en EAS
 ```
 
-Después cargá el secret `EXPO_TOKEN` en GitHub → Settings → Secrets and variables → Actions
-(expo.dev → Account settings → Access tokens). La URL de la API no va como secret de GitHub:
-el workflow la lee del environment `production` de EAS (expo.dev → Project → Environment
-variables) y falla temprano si falta o no empieza con `https://`.
+Despues carga el secret `EXPO_TOKEN` en GitHub → Settings → Secrets and variables → Actions
+(expo.dev → Account settings → Access tokens), con una cuenta que pertenezca al owner
+`pinolrent`. La URL de la API no va como secret de GitHub: el workflow la lee del environment
+`production` de EAS (expo.dev → Project → Environment variables) y falla temprano si falta o no
+empieza con `https://`.
 
 **Cada release:**
 
 ```sh
+npm run version:bump patch   # o `npm run version:bump 1.1.0`
+git commit -am "build: bump version" && git push
 gh workflow run build-release.yml
 ```
+
+El bump actualiza en un solo paso `app.json` (`expo.version`, `android.versionCode`) y
+`package.json`. `versionCode` es obligatorio y sube de a uno: con `appVersionSource: local` nadie
+mas lo incrementa y Play rechaza un build repetido (mismo numero de version ya subido).
 
 Al terminar quedan el `.apk` y el `.aab` como artifacts de la corrida y un Release en borrador con
 tag `v<version>` y los dos archivos adjuntos.
 
-**En tu máquina**, sólo si tenés JDK 17 y el SDK de Android:
+**Subir a Play:** el `.aab` se sube a mano en Play Console → Produccion → Nuevo release. El `.apk`
+es para instalar directo (probarlo en un telefono, compartirlo por link), no se sube a la tienda.
+
+**En tu maquina** (solo si tienes JDK 17 y el SDK de Android):
 
 ```sh
 EXPO_PUBLIC_API_URL=https://tu-api.com npm run build:apk   # o npm run build:aab
@@ -70,9 +57,9 @@ EXPO_PUBLIC_API_URL=https://tu-api.com npm run build:apk   # o npm run build:aab
 
 Notas:
 
-- `EXPO_PUBLIC_API_URL` **se embebe en el bundle** en tiempo de compilación. No es un secreto
+- `preview` (en `eas.json`) es el perfil de pruebas internas: APK con `distribution: internal` y
+  las mismas variables del environment `production`.
+- `EXPO_PUBLIC_API_URL` **se embebe en el bundle** en tiempo de compilacion. No es un secreto
   (cualquiera puede leerla en el APK) y tiene que ser `https`, porque `src/constants/config.ts`
-  aborta al arrancar si no lo es. El workflow falla temprano si falta o no empieza con `https://`.
-- `app.json` y `package.json` comparten versión; el workflow lo valida. Para un release subí las dos
-  y `android.versionCode`.
-- `/android` e `/ios` son generados por `expo prebuild`: no se commitean ni se editan a mano.
+  aborta al arrancar si no lo es.
+- `/android` es generado por `expo prebuild`: no se commitea ni se edita a mano.

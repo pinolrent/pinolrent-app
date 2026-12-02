@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pinolrent.app"
+      "bundleIdentifier": "com.pinolrent.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.pinolrent.app",
@@ -38,7 +42,13 @@
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PinolRent usa tus fotos para subir las imágenes de los autos y el comprobante de pago."
+        }
+      ]
     ],
     "extra": {
       "router": {},
