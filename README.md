@@ -36,15 +36,24 @@ empieza con `https://`.
 ```sh
 npm run version:bump patch   # o `npm run version:bump 1.1.0`
 git commit -am "build: bump version" && git push
-gh workflow run build-release.yml
+npm run release:tag          # crea y empuja v<version>, que dispara el build
 ```
 
 El bump actualiza en un solo paso `app.json` (`expo.version`, `android.versionCode`) y
 `package.json`. `versionCode` es obligatorio y sube de a uno: con `appVersionSource: local` nadie
 mas lo incrementa y Play rechaza un build repetido (mismo numero de version ya subido).
 
-Al terminar quedan el `.apk` y el `.aab` como artifacts de la corrida y un Release en borrador con
-tag `v<version>` y los dos archivos adjuntos.
+`npm run release:tag` exige el arbol limpio, rama `main`, que la version de `app.json` coincida con
+`package.json` y que el tag no exista todavia (local ni en `origin`): empuja `v<version>` y eso
+es lo unico que dispara el build. Tambien puedes correr el workflow a mano desde la pestana Actions
+(`gh workflow run build-release.yml`), y en ese caso el Release queda en borrador para revisarlo.
+
+Otra automatizacion: un push a `main` **no** compila. Solo un tag `v*` (o el disparo manual) arma el
+binario, para que los merges normales no gasten 25 minutos de runner.
+
+Al terminar quedan el `.apk` y el `.aab` como artifacts de la corrida, el Release publicado
+(`v<version>`) con los dos archivos adjuntos y un resumen con los links de descarga en la
+pestana Summary de la corrida.
 
 **Subir a Play:** el `.aab` se sube a mano en Play Console → Produccion → Nuevo release. El `.apk`
 es para instalar directo (probarlo en un telefono, compartirlo por link), no se sube a la tienda.

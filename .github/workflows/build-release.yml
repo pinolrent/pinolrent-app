@@ -1,6 +1,11 @@
 name: Build & Release
 
 on:
+  # Automatic path: `git tag v1.1.0 && git push origin v1.1.0` builds and
+  # publishes the release without touching the Actions tab.
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -62,6 +67,19 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      # A tag run has to describe the same build the tag promises, or the
+      # release ends attached to a version the apk is not.
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          APP_VERSION=$(node -p "require('./app.json').expo.version")
+          if [ "${{ github.ref_name }}" != "v$APP_VERSION" ]; then
+            echo "Tag ${{ github.ref_name }} does not match app.json version v$APP_VERSION." >&2
+            echo "Run `npm run version:bump <x.y.z>` before tagging." >&2
+            exit 1
+          fi
+          echo "tag matches v$APP_VERSION"
 
       - name: Check version consistency
         run: |
@@ -205,12 +223,29 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          draft: true
-          name: "v${{ steps.build-info.outputs.version }}"
-          tag_name: "v${{ steps.build-info.outputs.version }}"
+          # A tag run is the release: publish it. A manual run stays a draft so
+          # it can be reviewed before it goes public.
+          draft: ${{ github.event_name != 'push' }}
+          name: 'v${{ steps.build-info.outputs.version }}'
+          tag_name: 'v${{ steps.build-info.outputs.version }}'
           files: |
             pinolrent-${{ steps.build-info.outputs.version }}.apk
             pinolrent-${{ steps.build-info.outputs.version }}.aab
           body_path: changelog.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summarize the release
+        run: |
+          VERSION=${{ steps.build-info.outputs.version }}
+          STATE="${{ github.event_name == 'push' && 'publicado' || 'borrador' }}"
+          {
+            echo "## PinolRent v$VERSION"
+            echo ""
+            echo "Release $STATE: ${{ github.server_url }}/${{ github.repository }}/releases/tag/v$VERSION"
+            echo ""
+            echo "- [apk](${{ github.server_url }}/${{ github.repository }}/releases/download/v$VERSION/pinolrent-$VERSION.apk) sideload / pruebas en telefono"
+            echo "- [aab](${{ github.server_url }}/${{ github.repository }}/releases/download/v$VERSION/pinolrent-$VERSION.aab) Play Console"
+            echo ""
+            echo "Siguiente version: \`npm run version:bump patch\` + \`git push origin v<version>\`."
+          } >> "$GITHUB_STEP_SUMMARY"
