@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '@/utils/errors'
 import { ScreenShell } from '@/components/ScreenShell'
 import { AdminUserRow } from '@/components/admin-rows'
 import { ListFooter, FilterPills } from '@/components/admin-list'
+import { Users } from 'lucide-react-native'
 import {
   AppButton,
   AppCard,
@@ -57,6 +58,13 @@ export default function AdminUsersScreen() {
     const q = search.trim()
     setFilters({ q: q || undefined, role: role || undefined })
   }
+
+  const clearFilters = () => {
+    setSearch('')
+    setRole('')
+    setFilters({})
+  }
+  const hasFilters = Boolean(filters.q || filters.role)
 
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar las cuentas')
@@ -131,7 +139,26 @@ export default function AdminUsersScreen() {
             if (hasNextPage && !isFetchingNextPage) loadMore()
           }}
           onEndReachedThreshold={0.4}
-          ListEmptyComponent={<EmptyState message="Ninguna cuenta coincide" />}
+          ListEmptyComponent={
+            <EmptyState
+              icon={Users}
+              title={
+                hasFilters ? 'Ninguna cuenta coincide' : 'Todavía no hay cuentas'
+              }
+              description={
+                hasFilters
+                  ? 'Probá con otro texto o con otro rol.'
+                  : 'Las cuentas que se registren van a aparecer acá.'
+              }
+              action={
+                hasFilters ? (
+                  <AppButton variant="outline" onPress={clearFilters}>
+                    Limpiar filtros
+                  </AppButton>
+                ) : null
+              }
+            />
+          }
           ListFooterComponent={
             <ListFooter
               hasNextPage={Boolean(hasNextPage)}

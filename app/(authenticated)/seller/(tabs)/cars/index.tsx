@@ -10,6 +10,7 @@ import { ScreenShell } from '@/components/ScreenShell'
 import { ListFooter } from '@/components/admin-list'
 import { CarCard } from '@/components/rows'
 import { SellerCarForm } from '@/components/SellerCarForm'
+import { CarFront } from 'lucide-react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { ModalSheet } from '@/components/ModalSheet'
 import {
@@ -131,7 +132,12 @@ export default function SellerCarsScreen() {
             }}
             onEndReachedThreshold={0.4}
             ListEmptyComponent={
-              <EmptyState message="Todavía no publicaste autos" />
+              <EmptyState
+                icon={CarFront}
+                title="Todavía no publicaste autos"
+                description="Publicá tu primer auto para empezar a recibir reservas."
+                action={<AppButton onPress={openForm}>Publicar auto</AppButton>}
+              />
             }
             ListFooterComponent={
               <ListFooter

@@ -4,6 +4,7 @@ import { getApiErrorMessage } from '@/utils/errors'
 import { ScreenShell } from '@/components/ScreenShell'
 import { AdminNotificationRow } from '@/components/admin-rows'
 import { ListFooter, FilterPills } from '@/components/admin-list'
+import { Bell } from 'lucide-react-native'
 import {
   AppButton,
   AppCard,
@@ -55,6 +56,16 @@ export default function AdminNotificationsScreen() {
 
   const entries = data?.pages.flatMap((page) => page.items) ?? []
   const total = data?.pages[0]?.total ?? 0
+
+  const clearFilters = () => {
+    setKind('')
+    setUserId('')
+    setUnreadOnly(false)
+    setFilters({})
+  }
+  const hasFilters = Boolean(
+    filters.kind || filters.user_id || filters.unread
+  )
 
   const applyFilters = (next: {
     kind?: NotificationKind | ''
@@ -154,7 +165,26 @@ export default function AdminNotificationsScreen() {
           }}
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
-            <EmptyState message="No hay notificaciones con ese filtro" />
+            <EmptyState
+              icon={Bell}
+              title={
+                hasFilters
+                  ? 'No hay notificaciones con ese filtro'
+                  : 'Todavía no hay notificaciones'
+              }
+              description={
+                hasFilters
+                  ? 'Probá con otro tipo, otra cuenta o con «todas».'
+                  : 'Cada evento de reserva deja una notificación para el usuario.'
+              }
+              action={
+                hasFilters ? (
+                  <AppButton variant="outline" onPress={clearFilters}>
+                    Limpiar filtros
+                  </AppButton>
+                ) : null
+              }
+            />
           }
           ListFooterComponent={
             <ListFooter

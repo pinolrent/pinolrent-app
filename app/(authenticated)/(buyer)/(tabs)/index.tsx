@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useRouter } from 'expo-router'
-import { ChevronRight } from 'lucide-react-native'
+import { CarFront, ChevronRight } from 'lucide-react-native'
 import { useMyReservations } from '@/hooks/useReservations'
 import { useCars } from '@/hooks/useCars'
 import { getApiErrorMessage } from '@/utils/errors'
@@ -251,7 +251,9 @@ export default function BuyerHomeScreen() {
           </View>
         ) : (
           <EmptyState
-            message="Todavía no hay autos disponibles"
+            icon={CarFront}
+            title="Todavía no hay autos disponibles"
+            description="Cuando un vendedor publique un auto vas a poder reservarlo desde acá."
             action={
               <AppButton
                 variant="outline"

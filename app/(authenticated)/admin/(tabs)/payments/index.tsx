@@ -6,7 +6,9 @@ import { getApiErrorMessage } from '@/utils/errors'
 import { ScreenShell } from '@/components/ScreenShell'
 import { AdminPaymentRow } from '@/components/admin-rows'
 import { ListFooter, FilterPills } from '@/components/admin-list'
+import { Receipt } from 'lucide-react-native'
 import {
+  AppButton,
   AppCard,
   AppRefreshControl,
   EmptyState,
@@ -113,8 +115,21 @@ export default function AdminPaymentsScreen() {
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
             <EmptyState
-              message={
+              icon={Receipt}
+              title={
                 status ? 'No hay pagos con ese estado' : 'Todavía no hay pagos'
+              }
+              description={
+                status
+                  ? 'Probá con otro estado o mirá todos.'
+                  : 'Cuando un comprador envíe el comprobante, el pago aparece acá.'
+              }
+              action={
+                status ? (
+                  <AppButton variant="outline" onPress={() => setStatus('')}>
+                    Ver todos
+                  </AppButton>
+                ) : null
               }
             />
           }

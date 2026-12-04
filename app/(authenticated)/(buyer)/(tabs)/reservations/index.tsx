@@ -17,6 +17,7 @@ import {
   SuccessNote,
   AppRefreshControl,
 } from '@/components/ui-kit'
+import { CalendarDays } from 'lucide-react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
 
@@ -180,7 +181,9 @@ export default function ReservationsScreen() {
             onEndReachedThreshold={0.4}
             ListEmptyComponent={
               <EmptyState
-                message="Todavía no reservaste ningún auto"
+                icon={CalendarDays}
+                title="Todavía no reservaste ningún auto"
+                description="Tu próxima reserva aparece acá con su estado y los pasos de pago."
                 action={
                   <AppButton
                     onPress={() =>

@@ -15,7 +15,9 @@ import {
 } from '@/utils/notifications'
 import { ScreenShell } from '@/components/ScreenShell'
 import { NotificationRow } from '@/components/rows'
+import { Bell } from 'lucide-react-native'
 import {
+  AppButton,
   AppCard,
   AppRefreshControl,
   EmptyState,
@@ -119,10 +121,23 @@ export default function NotificationsScreen({ area }: { area: NotificationArea }
           }
           ListEmptyComponent={
             <EmptyState
-              message={
+              icon={Bell}
+              title={
                 readFilter === 'unread'
                   ? 'No hay notificaciones sin leer'
-                  : 'No hay notificaciones'
+                  : 'Todavía no tenés notificaciones'
+              }
+              description={
+                readFilter === 'unread'
+                  ? 'Ya leíste todo. Las nuevas van a aparecer acá.'
+                  : 'Acá llegan los cambios de tus reservas.'
+              }
+              action={
+                readFilter === 'unread' ? (
+                  <AppButton variant="outline" onPress={() => setReadFilter('')}>
+                    Ver todas
+                  </AppButton>
+                ) : null
               }
             />
           }
