@@ -11,7 +11,9 @@ import {
   AdminConfirmReservationBlock,
   AdminRequestCorrectionBlock,
 } from '@/components/ReservationActions'
+import { CalendarDays } from 'lucide-react-native'
 import {
+  AppButton,
   AppCard,
   EmptyState,
   ErrorState,
@@ -150,10 +152,26 @@ export default function AdminReservationsScreen() {
             onEndReachedThreshold={0.4}
             ListEmptyComponent={
               <EmptyState
-                message={
+                icon={CalendarDays}
+                title={
                   status
                     ? 'No hay reservas con ese estado'
                     : 'Todavía no hay reservas'
+                }
+                description={
+                  status
+                    ? 'Probá con otro estado o mirá todas.'
+                    : 'Cuando un comprador reserve un auto, la solicitud aparece acá.'
+                }
+                action={
+                  status ? (
+                    <AppButton
+                      variant="outline"
+                      onPress={() => setStatus('')}
+                    >
+                      Ver todas
+                    </AppButton>
+                  ) : null
                 }
               />
             }

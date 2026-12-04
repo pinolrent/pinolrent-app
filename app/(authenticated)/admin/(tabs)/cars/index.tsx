@@ -7,6 +7,7 @@ import { getApiErrorMessage } from '@/utils/errors'
 import { ScreenShell } from '@/components/ScreenShell'
 import { AdminCarRow } from '@/components/admin-rows'
 import { ListFooter, FilterPills } from '@/components/admin-list'
+import { Car } from 'lucide-react-native'
 import {
   AppButton,
   AppCard,
@@ -71,6 +72,13 @@ export default function AdminCarsScreen() {
             : undefined,
     })
   }
+
+  const clearFilters = () => {
+    setSearch('')
+    setActive('')
+    setFilters({})
+  }
+  const hasFilters = Boolean(filters.q) || filters.active !== undefined
 
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar los autos')
@@ -144,7 +152,24 @@ export default function AdminCarsScreen() {
               if (hasNextPage && !isFetchingNextPage) loadMore()
             }}
             onEndReachedThreshold={0.4}
-            ListEmptyComponent={<EmptyState message="Ningún auto coincide" />}
+            ListEmptyComponent={
+              <EmptyState
+                icon={Car}
+                title={hasFilters ? 'Ningún auto coincide' : 'Todavía no hay autos'}
+                description={
+                  hasFilters
+                    ? 'Probá con otro texto o cambió el filtro de estado.'
+                    : 'Los autos que publiquen los vendedores aparecen acá.'
+                }
+                action={
+                  hasFilters ? (
+                    <AppButton variant="outline" onPress={clearFilters}>
+                      Limpiar filtros
+                    </AppButton>
+                  ) : null
+                }
+              />
+            }
             ListFooterComponent={
               <ListFooter
                 hasNextPage={Boolean(hasNextPage)}

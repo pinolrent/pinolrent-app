@@ -20,6 +20,7 @@ import {
   SuccessNote,
   AppRefreshControl,
 } from '@/components/ui-kit'
+import { CalendarDays } from 'lucide-react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
 
@@ -200,7 +201,11 @@ export default function SellerReservationsScreen() {
             }}
             onEndReachedThreshold={0.4}
             ListEmptyComponent={
-              <EmptyState message="Todavía no recibiste ninguna reserva" />
+              <EmptyState
+                icon={CalendarDays}
+                title="Todavía no recibiste ninguna reserva"
+                description="Cuando reserven uno de tus autos, la solicitud aparece acá para que la aceptes o la rechaces."
+              />
             }
             ListFooterComponent={
               <ListFooter

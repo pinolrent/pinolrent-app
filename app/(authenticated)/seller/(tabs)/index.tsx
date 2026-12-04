@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useRouter } from 'expo-router'
-import { ChevronRight } from 'lucide-react-native'
+import { CalendarDays, ChevronRight } from 'lucide-react-native'
 import { useSellerCars } from '@/hooks/useSellerCars'
 import { useSellerReservations } from '@/hooks/useReservations'
 import { formatPrice } from '@/utils/currency'
@@ -10,6 +10,7 @@ import { reservationPricing } from '@/utils/reservations'
 import {
   AppCard,
   AppPressable,
+  EmptyState,
   ErrorState,
   Metric,
   SectionLabel,
@@ -133,10 +134,12 @@ export default function SellerHomeScreen() {
             </View>
             {latest.length === 0 ? (
               <AppCard>
-                <Text className="text-sm text-muted-foreground">
-                  Todavía no tenés reservas. Cuando un comprador reserve un auto
-                  tuyo, aparece acá.
-                </Text>
+                <EmptyState
+                  compact
+                  icon={CalendarDays}
+                  title="Todavía no tenés reservas"
+                  description="Cuando un comprador reserve un auto tuyo, aparece acá."
+                />
               </AppCard>
             ) : (
               <View className="overflow-hidden">

@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
+import { TriangleAlert } from 'lucide-react-native'
 import { AppButton, EmptyState } from './ui-kit'
 
 interface State {
@@ -22,12 +23,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   render() {
     if (this.state.error) {
       return (
-        <View className="flex-1 items-center justify-center gap-3 bg-background p-6">
-          <Text className="text-xl font-bold text-foreground">
-            Algo salió mal
-          </Text>
+        <View className="flex-1 bg-background">
           <EmptyState
-            message="Volvé a cargar la pantalla"
+            icon={TriangleAlert}
+            title="Algo salió mal"
+            description="La pantalla se cayó. Probá de nuevo; si sigue pasando, cerrá y volvé a abrir la app."
             action={
               <AppButton onPress={() => this.setState({ error: null })}>
                 Reintentar

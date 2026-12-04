@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Car as CarIcon } from 'lucide-react-native'
 import { View, FlatList, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCars } from '@/hooks/useCars'
@@ -238,10 +239,23 @@ export default function CatalogScreen() {
             onEndReachedThreshold={0.4}
             ListEmptyComponent={
               <EmptyState
-                message={
+                icon={CarIcon}
+                title={
                   filtered
                     ? 'Ningún auto libre en esas fechas'
                     : 'Todavía no hay autos publicados'
+                }
+                description={
+                  filtered
+                    ? 'Probá con otro rango de fechas o mirá todos los autos disponibles.'
+                    : 'Cuando un vendedor publique un auto, va a aparecer acá para reservarlo.'
+                }
+                action={
+                  filtered ? (
+                    <AppButton variant="outline" onPress={clearFilters}>
+                      Ver todos los autos
+                    </AppButton>
+                  ) : null
                 }
               />
             }

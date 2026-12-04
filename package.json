@@ -1,6 +1,6 @@
 {
   "name": "pinolrent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "Apache-2.0",
   "main": "expo-router/entry",
   "engines": {
@@ -26,7 +26,9 @@
     "verify": "npm run typecheck && npm run verify:auth && npm run verify:cars && npm run verify:reservations && npm run verify:payments && npm run verify:seller && npm run verify:notifications && npm run verify:admin",
     "prebuild:android": "expo prebuild --platform android --clean",
     "build:apk": "eas build --platform android --profile production-apk --local",
-    "build:aab": "eas build --platform android --profile production --local"
+    "build:aab": "eas build --platform android --profile production --local",
+    "version:bump": "node scripts/release/bump-version.mjs",
+    "release:tag": "node scripts/release/tag-release.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/barlow": "^0.4.1",

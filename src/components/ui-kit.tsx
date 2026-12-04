@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { ChevronRight } from 'lucide-react-native'
+import { ChevronRight, type LucideIcon } from 'lucide-react-native'
 import { enterFade } from '@/constants/motion'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
 import { Button, ButtonSpinner, ButtonText } from '../../components/ui/button'
@@ -288,20 +288,58 @@ export function SuccessNote({ message }: { message: string | null }) {
   )
 }
 
+// Un hueco de lista siempre dice dos cosas: qué falta y qué puede hacer el
+// usuario. El icono da la pista visual, la descripción explica el porqué y la
+// acción saca al usuario del hueco (publicar, explorar, limpiar filtros).
 export function EmptyState({
-  message,
+  icon: Icon,
+  title,
+  description,
   action,
+  compact = false,
 }: {
-  message: string
+  icon?: LucideIcon
+  title: string
+  description?: string
   action?: ReactNode
+  /** Versión reducida para huecos dentro de una tarjeta o sección. */
+  compact?: boolean
 }) {
+  const colors = useThemeColors()
+  const reduceMotion = useReduceMotion()
   return (
-    <View className="flex-1 items-center justify-center gap-3 p-6">
-      <Text className="text-center text-base text-muted-foreground">
-        {message}
+    <Animated.View
+      entering={enterFade(reduceMotion)}
+      accessibilityLiveRegion="polite"
+      className={
+        compact
+          ? 'items-center gap-2 py-6'
+          : 'flex-1 items-center justify-center gap-3 p-8'
+      }
+    >
+      {Icon ? (
+        <View
+          className={`mb-1 items-center justify-center rounded-full bg-muted ${
+            compact ? 'h-10 w-10' : 'h-14 w-14'
+          }`}
+        >
+          <Icon size={compact ? 20 : 26} color={colors.mutedText} />
+        </View>
+      ) : null}
+      <Text
+        className={`text-center font-semibold text-foreground ${
+          compact ? 'text-sm' : 'text-base'
+        }`}
+      >
+        {title}
       </Text>
-      {action}
-    </View>
+      {description ? (
+        <Text className="max-w-[320px] text-center text-sm text-muted-foreground">
+          {description}
+        </Text>
+      ) : null}
+      {action ? <View className="pt-1">{action}</View> : null}
+    </Animated.View>
   )
 }
 

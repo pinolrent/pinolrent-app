@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '@/utils/errors'
 import { ScreenShell } from '@/components/ScreenShell'
 import { AdminAuditRow } from '@/components/admin-rows'
 import { ListFooter, FilterPills } from '@/components/admin-list'
+import { History } from 'lucide-react-native'
 import {
   AppButton,
   AppCard,
@@ -68,6 +69,13 @@ export default function AdminAuditScreen() {
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar la auditoría')
     : null
+
+  const clearFilters = () => {
+    setAction('')
+    setActorId('')
+    setFilters({})
+  }
+  const hasFilters = Boolean(filters.action || filters.actor_id)
 
   return (
     <ScreenShell
@@ -133,7 +141,26 @@ export default function AdminAuditScreen() {
           }}
           onEndReachedThreshold={0.4}
           ListEmptyComponent={
-            <EmptyState message="No hay movimientos con ese filtro" />
+            <EmptyState
+              icon={History}
+              title={
+                hasFilters
+                  ? 'No hay movimientos con ese filtro'
+                  : 'Todavía no hay movimientos'
+              }
+              description={
+                hasFilters
+                  ? 'Probá con otra acción u otra cuenta.'
+                  : 'Cada acción de un admin queda registrada acá.'
+              }
+              action={
+                hasFilters ? (
+                  <AppButton variant="outline" onPress={clearFilters}>
+                    Limpiar filtros
+                  </AppButton>
+                ) : null
+              }
+            />
           }
           ListFooterComponent={
             <ListFooter
