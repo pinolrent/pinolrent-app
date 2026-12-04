@@ -220,5 +220,7 @@ pinolrent-api from `main` on `:8132` with `ADMIN_EMAILS=verify-admin@example.com
 * Prefix: `feat:`, `fix:`, `docs:`, `build:`, `ci:`, `test:`, `style:`, `chore:`
 * Keep commits focused — one area per commit. Split tooling/docs/CI/tests into separate commits.
 * Commit body: describe what changed, no conversational context or chat references.
+* Commit messages, PR titles and PR bodies are in English, like this file. Only user-facing
+  copy and the release notes the user reads stay in Spanish.
 * No `Co-authored-by` trailer.
 * Do not push directly to `main` — work on a branch and open a PR.
