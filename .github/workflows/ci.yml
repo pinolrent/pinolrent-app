@@ -29,6 +29,13 @@ jobs:
       - name: Install dependencies
         run: NODE_ENV=development npm ci
 
+      # A package two SDKs ahead ships a prebuilt AAR built against a newer
+      # expo-modules-core: the module still links, then the app dies on open
+      # with NoClassDefFoundError. Keeping every expo package on the SDK
+      # version is the only guard that catches it before a release.
+      - name: Check dependency versions
+        run: npm run deps:check
+
       - name: Typecheck
         run: npm run typecheck
 

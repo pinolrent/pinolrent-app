@@ -42,6 +42,7 @@ and throws in prod when it is not `https://`.
 npm run typecheck   # tsc --noEmit, gate before every commit
 npm run lint        # eslint ., expo flat config
 npm test            # vitest run (unit: src/utils/* and src/constants/theme-colors.test.ts)
+npm run deps:check  # expo install --check: every expo package on the SDK version
 npm start           # expo start (android/ios/web)
 npm run verify      # typecheck + 7 flows, requires API at EXPO_PUBLIC_API_URL
 npm run verify:auth | verify:cars | verify:reservations | verify:notifications | verify:payments | verify:seller | verify:admin
@@ -50,6 +51,11 @@ npm run verify:auth | verify:cars | verify:reservations | verify:notifications |
 Before every commit `typecheck + lint + test` must pass. Run the matching
 `verify:*` flow when you touched `services/`, `hooks/`, `stores/auth` or `services/api.ts`;
 run full `npm run verify` before opening a PR that changes data flow. Never commit with a red check.
+
+Expo packages stay on the version the installed SDK expects (`npm run deps:check`, run by CI and
+by the release validate job). A package from a newer SDK ships a prebuilt AAR linked against a
+newer `expo-modules-core`: the build still succeeds and the APK then dies on open with
+`NoClassDefFoundError` — that is how `expo-haptics@57` in an SDK 55 app crashed 1.1.0 on Android.
 
 `verify:admin` and `verify:notifications` drive the `/admin/*` and `/notifications/*`
 surfaces, so the API has to run with the allow-list account:
