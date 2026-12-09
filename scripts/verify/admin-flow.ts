@@ -7,6 +7,7 @@ import {
   registerOrLogin,
   registerOrLoginAdmin,
   summary,
+  tamperedToken,
 } from './_helpers'
 
 interface ListResponse<T> {
@@ -48,13 +49,12 @@ async function main() {
     statsBody
   )
 
-  const tamperedChar = admin.token.slice(-1) === 'x' ? 'y' : 'x'
-  const forbidden = await api(
-    '/admin/stats',
-    {},
-    admin.token.slice(0, -1) + tamperedChar
+  const forbidden = await api('/admin/stats', {}, tamperedToken(admin.token))
+  check(
+    'token inválido en /admin/stats -> 401',
+    forbidden.status === 401,
+    forbidden.status
   )
-  check('token inválido en /admin/stats -> 401', forbidden.status === 401)
 
   // Suspender y reactivar una cuenta, y lo que ve esa cuenta mientras tanto.
   const buyer = await registerOrLogin(
