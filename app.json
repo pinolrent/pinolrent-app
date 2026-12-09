@@ -2,7 +2,7 @@
   "expo": {
     "name": "pinolrent",
     "slug": "pinolrent",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "scheme": "pinolrent",
     "orientation": "default",
     "icon": "./src/assets/icon.png",
@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.pinolrent.app",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -22,7 +22,7 @@
         "foregroundImage": "./src/assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "favicon": "./src/assets/favicon.png"
