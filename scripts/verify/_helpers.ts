@@ -85,6 +85,20 @@ export async function registerOrLoginAdmin(): Promise<{ token: string }> {
   return session
 }
 
+// Devuelve el mismo token con la firma alterada, para probar que el API la
+// rechaza. Se cambia el PRIMER carácter de la firma: una firma HS256 son 43
+// caracteres base64url y el último solo aporta 4 bits, así que cambiar 'w' por
+// 'x' decodifica a los mismos 32 bytes (Go ignora los bits de relleno) y el API
+// contestaba 200, con lo que el check de 401 fallaba de vez en cuando.
+export function tamperedToken(token: string): string {
+  const segments = token.split('.')
+  const signature = segments[segments.length - 1] ?? ''
+  if (!signature) throw new Error('tamperedToken: token sin firma')
+  segments[segments.length - 1] =
+    (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1)
+  return segments.join('.')
+}
+
 // El API decide el día en BUSINESS_TIMEZONE (Managua, UTC-6 sin horario de
 // verano, igual que src/utils/dates.ts): contar los días en UTC hacía que
 // "ayer" fuera hoy para el API entre las 18:00 y la medianoche de Managua.
