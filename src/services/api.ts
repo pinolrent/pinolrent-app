@@ -1,10 +1,7 @@
-import axios, {
-  create,
-  isAxiosError,
-  type InternalAxiosRequestConfig,
-} from 'axios'
+import axios, { create, type InternalAxiosRequestConfig } from 'axios'
 import { router } from 'expo-router'
 import { API_URL } from '@/constants/config'
+import { sessionRejected } from '@/utils/session'
 import { useAuthStore } from '@/stores/auth.store'
 
 declare module 'axios' {
@@ -30,15 +27,6 @@ api.interceptors.request.use((config) => {
 })
 
 const NO_RETRY_URLS = ['/auth/login', '/auth/refresh', '/auth/register']
-
-// Solo un 401 (token inválido o reusado) o un 403 (cuenta suspendida) del
-// refresh invalidan la sesión. La API responde 500 cuando el fallo es suyo:
-// ahí se conserva la sesión y el error se propaga para reintentar.
-function refreshInvalidatesSession(err: unknown): boolean {
-  if (!isAxiosError(err)) return false
-  const status = err.response?.status
-  return status === 401 || status === 403
-}
 
 let refreshPromise: Promise<void> | null = null
 
@@ -88,7 +76,7 @@ api.interceptors.response.use(
         const noRefreshToken =
           refreshError instanceof Error &&
           refreshError.message === 'no refresh token'
-        if (noRefreshToken || refreshInvalidatesSession(refreshError)) {
+        if (noRefreshToken || sessionRejected(refreshError)) {
           await useAuthStore.getState().clearAuth()
           router.replace('/(auth)/login')
         }

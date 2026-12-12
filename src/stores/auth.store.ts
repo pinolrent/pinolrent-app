@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { create } from 'zustand'
+import { sessionRejected, sessionUndecided } from '@/utils/session'
 import api from '@/services/api'
 import { storage } from '@/utils/storage'
 import type { User } from '@/types/auth'
@@ -56,13 +57,6 @@ export const useAuthStore = create<AuthState>((set) => ({
       const token = await storage.getItem(TOKEN_KEY)
       const refreshToken = await storage.getItem(REFRESH_KEY)
       if (!token) return
-      // Un fallo sin respuesta (red caída) o un 5xx no dicen nada de la
-      // sesión: se conservan las credenciales para reintentar más tarde.
-      const undecided = (err: unknown) => {
-        if (!isAxiosError(err)) return true
-        const status = err.response?.status
-        return status === undefined || status >= 500
-      }
       try {
         const user = await api
           .get<User>('/auth/me', {
@@ -72,7 +66,9 @@ export const useAuthStore = create<AuthState>((set) => ({
           .then((r) => r.data)
         set({ token, refreshToken, user })
       } catch (err) {
-        if (undecided(err)) {
+        // Un fallo sin respuesta (red caída) o un 5xx no dicen nada de la
+        // sesión: se conservan las credenciales para reintentar más tarde.
+        if (sessionUndecided(err)) {
           set({ token, refreshToken, user: null })
           return
         }
@@ -98,12 +94,20 @@ export const useAuthStore = create<AuthState>((set) => ({
             })
             return
           } catch (refreshErr) {
-            if (undecided(refreshErr)) {
+            if (!sessionRejected(refreshErr)) {
+              // El refresh falló por red o por el servidor: la sesión no está
+              // invalidada, sólo no se pudo comprobar ahora.
               set({ token, refreshToken, user: null })
               return
             }
             // 401/403 del refresh: la sesión quedó invalidada.
           }
+        }
+        // Un 400, un 404 o un 429 no hablan del token: borrar las credenciales
+        // dejaría al usuario en el login sin motivo.
+        if (!sessionRejected(err)) {
+          set({ token, refreshToken, user: null })
+          return
         }
         await storage.removeItem(TOKEN_KEY)
         await storage.removeItem(REFRESH_KEY)

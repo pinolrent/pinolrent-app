@@ -1,21 +1,14 @@
 import { useState } from 'react'
-import { FlatList, View } from 'react-native'
+import { View } from 'react-native'
 import { useRouter } from 'expo-router'
+import { Users } from 'lucide-react-native'
 import { useAdminUsers } from '@/hooks/useAdmin'
 import { getApiErrorMessage } from '@/utils/errors'
-import { ScreenShell } from '@/components/ScreenShell'
+import { AdminListScreen } from '@/components/AdminListScreen'
 import { AdminUserRow } from '@/components/admin-rows'
-import { ListFooter, FilterPills } from '@/components/admin-list'
-import { Users } from 'lucide-react-native'
-import {
-  AppButton,
-  AppCard,
-  AppRefreshControl,
-  EmptyState,
-  ErrorState,
-} from '@/components/ui-kit'
+import { FilterPills } from '@/components/admin-list'
+import { AppButton, AppCard } from '@/components/ui-kit'
 import { AppInput } from '@/components/fields'
-import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
 import { ROLE_LABELS } from '@/constants/admin-ui'
 import type { Role } from '@/types/auth'
@@ -66,16 +59,11 @@ export default function AdminUsersScreen() {
   }
   const hasFilters = Boolean(filters.q || filters.role)
 
-  const errorMessage = isError
-    ? getApiErrorMessage(error, 'Error al cargar las cuentas')
-    : null
-
   return (
-    <ScreenShell
+    <AdminListScreen
       title="Usuarios"
       subtitle={isLoading ? undefined : `${users.length} de ${total} en total`}
-    >
-      <View className="pb-3">
+      filters={
         <AppCard>
           <View className={isPhone ? 'gap-3' : 'flex-row items-end gap-3'}>
             <View className="flex-1">
@@ -103,74 +91,47 @@ export default function AdminUsersScreen() {
             }}
           />
         </AppCard>
-      </View>
-      {isLoading ? (
-        <SkeletonList count={4} label="Cargando las cuentas" />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => refetch()}
-          retrying={isRefetching}
-          centered
-        />
-      ) : (
-        <FlatList
-          className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-          data={users}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={({ item, index }) => (
-            <AdminUserRow
-              first={index === 0}
-              last={index === users.length - 1}
-              user={item}
-              onPress={() =>
-                router.push(`/(authenticated)/admin/users/${item.id}`)
-              }
-            />
-          )}
-          refreshControl={
-            <AppRefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
-            />
-          }
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) loadMore()
-          }}
-          onEndReachedThreshold={0.4}
-          ListEmptyComponent={
-            <EmptyState
-              icon={Users}
-              title={
-                hasFilters
-                  ? 'Ninguna cuenta coincide'
-                  : 'Todavía no hay cuentas'
-              }
-              description={
-                hasFilters
-                  ? 'Probá con otro texto o con otro rol.'
-                  : 'Las cuentas que se registren van a aparecer acá.'
-              }
-              action={
-                hasFilters ? (
-                  <AppButton variant="outline" onPress={clearFilters}>
-                    Limpiar filtros
-                  </AppButton>
-                ) : null
-              }
-            />
-          }
-          ListFooterComponent={
-            <ListFooter
-              hasNextPage={Boolean(hasNextPage)}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              onLoadMore={loadMore}
-            />
-          }
+      }
+      loading={isLoading}
+      loadingVariant="card"
+      loadingLabel="Cargando las cuentas"
+      error={
+        isError
+          ? getApiErrorMessage(error, 'Error al cargar las cuentas')
+          : null
+      }
+      retrying={isRefetching}
+      onRetry={() => refetch()}
+      items={users}
+      keyExtractor={(user) => String(user.id)}
+      renderRow={(user, index) => (
+        <AdminUserRow
+          first={index === 0}
+          last={index === users.length - 1}
+          user={user}
+          onPress={() => router.push(`/(authenticated)/admin/users/${user.id}`)}
         />
       )}
-    </ScreenShell>
+      empty={{
+        icon: Users,
+        title: hasFilters
+          ? 'Ninguna cuenta coincide'
+          : 'Todavía no hay cuentas',
+        description: hasFilters
+          ? 'Probá con otro texto o con otro rol.'
+          : 'Las cuentas que se registren van a aparecer acá.',
+        action: hasFilters ? (
+          <AppButton variant="outline" onPress={clearFilters}>
+            Limpiar filtros
+          </AppButton>
+        ) : null,
+      }}
+      pagination={{
+        hasNextPage: Boolean(hasNextPage),
+        isFetchingNextPage,
+        isFetchNextPageError,
+        onLoadMore: loadMore,
+      }}
+    />
   )
 }

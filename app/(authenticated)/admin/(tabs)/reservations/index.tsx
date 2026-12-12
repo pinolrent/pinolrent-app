@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react'
-import { FlatList, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
+import { CalendarDays } from 'lucide-react-native'
 import { useAdminReservations } from '@/hooks/useAdmin'
 import { useTransientNotice } from '@/hooks/useTransientNotice'
 import { getApiErrorMessage } from '@/utils/errors'
-import { ScreenShell } from '@/components/ScreenShell'
+import { AdminListScreen } from '@/components/AdminListScreen'
 import { AdminReservationRow } from '@/components/admin-rows'
-import { ListFooter, FilterPills } from '@/components/admin-list'
+import { FilterPills } from '@/components/admin-list'
 import {
   AdminConfirmReservationBlock,
   AdminRequestCorrectionBlock,
 } from '@/components/ReservationActions'
-import { CalendarDays } from 'lucide-react-native'
-import {
-  AppButton,
-  AppCard,
-  EmptyState,
-  ErrorState,
-  AppRefreshControl,
-  SuccessNote,
-} from '@/components/ui-kit'
-import { SkeletonList } from '@/components/Skeleton'
+import { AppButton, AppCard } from '@/components/ui-kit'
 import { STATUS_LABELS } from '@/constants/reservation-ui'
 import type { Reservation } from '@/types/reservation'
 
@@ -50,6 +41,7 @@ export default function AdminReservationsScreen() {
   useEffect(() => {
     setStatus(paramStatus)
   }, [paramStatus])
+
   const [notice, setNotice] = useTransientNotice()
   const {
     data,
@@ -70,18 +62,14 @@ export default function AdminReservationsScreen() {
     void fetchNextPage()
   }
 
-  const errorMessage = isError
-    ? getApiErrorMessage(error, 'Error al cargar las reservas')
-    : null
-
   return (
-    <ScreenShell
+    <AdminListScreen
       title="Reservas"
       subtitle={
         isLoading ? undefined : `${reservations.length} de ${total} en total`
       }
-    >
-      <View className="pb-3">
+      notice={notice}
+      filters={
         <AppCard>
           <FilterPills
             label="Filtrar por estado"
@@ -93,96 +81,68 @@ export default function AdminReservationsScreen() {
             }}
           />
         </AppCard>
-      </View>
-      {isLoading ? (
-        <SkeletonList count={4} label="Cargando las reservas" />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => refetch()}
-          retrying={isRefetching}
-          centered
+      }
+      loading={isLoading}
+      loadingVariant="card"
+      loadingLabel="Cargando las reservas"
+      error={
+        isError
+          ? getApiErrorMessage(error, 'Error al cargar las reservas')
+          : null
+      }
+      retrying={isRefetching}
+      onRetry={() => refetch()}
+      items={reservations}
+      keyExtractor={(reservation) => String(reservation.id)}
+      renderRow={(reservation, index) => (
+        <AdminReservationRow
+          first={index === 0}
+          last={index === reservations.length - 1}
+          reservation={reservation}
+          action={
+            reservation.status === 'accepted' ? (
+              <>
+                <AdminConfirmReservationBlock
+                  reservationId={reservation.id}
+                  carName={reservation.car_name}
+                  onDone={() =>
+                    setNotice(`Reserva #${reservation.id} confirmada`)
+                  }
+                />
+                <AdminRequestCorrectionBlock
+                  reservationId={reservation.id}
+                  carName={reservation.car_name}
+                  onDone={() =>
+                    setNotice(
+                      `Reserva #${reservation.id}: se pidió un comprobante nuevo`
+                    )
+                  }
+                />
+              </>
+            ) : undefined
+          }
         />
-      ) : (
-        <View className="flex-1 gap-3">
-          <SuccessNote message={notice} />
-          <FlatList
-            className="flex-1"
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-            data={reservations}
-            keyExtractor={(item) => String(item.id)}
-            renderItem={({ item, index }) => (
-              <AdminReservationRow
-                first={index === 0}
-                last={index === reservations.length - 1}
-                reservation={item}
-                action={
-                  item.status === 'accepted' ? (
-                    <>
-                      <AdminConfirmReservationBlock
-                        reservationId={item.id}
-                        carName={item.car_name}
-                        onDone={() =>
-                          setNotice(`Reserva #${item.id} confirmada`)
-                        }
-                      />
-                      <AdminRequestCorrectionBlock
-                        reservationId={item.id}
-                        carName={item.car_name}
-                        onDone={() =>
-                          setNotice(
-                            `Reserva #${item.id}: se pidió un comprobante nuevo`
-                          )
-                        }
-                      />
-                    </>
-                  ) : undefined
-                }
-              />
-            )}
-            refreshControl={
-              <AppRefreshControl
-                refreshing={isRefetching}
-                onRefresh={() => refetch()}
-              />
-            }
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) loadMore()
-            }}
-            onEndReachedThreshold={0.4}
-            ListEmptyComponent={
-              <EmptyState
-                icon={CalendarDays}
-                title={
-                  status
-                    ? 'No hay reservas con ese estado'
-                    : 'Todavía no hay reservas'
-                }
-                description={
-                  status
-                    ? 'Probá con otro estado o mirá todas.'
-                    : 'Cuando un comprador reserve un auto, la solicitud aparece acá.'
-                }
-                action={
-                  status ? (
-                    <AppButton variant="outline" onPress={() => setStatus('')}>
-                      Ver todas
-                    </AppButton>
-                  ) : null
-                }
-              />
-            }
-            ListFooterComponent={
-              <ListFooter
-                hasNextPage={Boolean(hasNextPage)}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                onLoadMore={loadMore}
-              />
-            }
-          />
-        </View>
       )}
-    </ScreenShell>
+      empty={{
+        icon: CalendarDays,
+        title: status
+          ? 'No hay reservas con ese estado'
+          : 'Todavía no hay reservas',
+        description: status
+          ? 'Probá con otro estado o mirá todas.'
+          : 'Cuando un comprador reserve un auto, la solicitud aparece acá.',
+        action: status ? (
+          <AppButton variant="outline" onPress={() => setStatus('')}>
+            Ver todas
+          </AppButton>
+        ) : null,
+      }}
+      pagination={{
+        hasNextPage: Boolean(hasNextPage),
+        isFetchingNextPage,
+        isFetchNextPageError,
+        onLoadMore: loadMore,
+      }}
+    />
   )
 }
