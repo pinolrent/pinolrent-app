@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react'
-import { FlatList, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
+import { Receipt } from 'lucide-react-native'
 import { useAdminPayments } from '@/hooks/useAdmin'
 import { getApiErrorMessage } from '@/utils/errors'
-import { ScreenShell } from '@/components/ScreenShell'
+import { AdminListScreen } from '@/components/AdminListScreen'
 import { AdminPaymentRow } from '@/components/admin-rows'
-import { ListFooter, FilterPills } from '@/components/admin-list'
-import { Receipt } from 'lucide-react-native'
-import {
-  AppButton,
-  AppCard,
-  AppRefreshControl,
-  EmptyState,
-  ErrorState,
-} from '@/components/ui-kit'
-import { SkeletonList } from '@/components/Skeleton'
+import { FilterPills } from '@/components/admin-list'
+import { AppButton, AppCard } from '@/components/ui-kit'
 import { PAYMENT_STATUS_LABELS } from '@/constants/payment-ui'
 import type { Payment } from '@/types/payment'
 
@@ -43,6 +35,7 @@ export default function AdminPaymentsScreen() {
   useEffect(() => {
     setStatus(paramStatus)
   }, [paramStatus])
+
   const {
     data,
     isLoading,
@@ -62,18 +55,13 @@ export default function AdminPaymentsScreen() {
     void fetchNextPage()
   }
 
-  const errorMessage = isError
-    ? getApiErrorMessage(error, 'Error al cargar los pagos')
-    : null
-
   return (
-    <ScreenShell
+    <AdminListScreen
       title="Pagos"
       subtitle={
         isLoading ? undefined : `${payments.length} de ${total} en total`
       }
-    >
-      <View className="pb-3">
+      filters={
         <AppCard>
           <FilterPills
             label="Filtrar por estado"
@@ -82,69 +70,41 @@ export default function AdminPaymentsScreen() {
             onChange={setStatus}
           />
         </AppCard>
-      </View>
-      {isLoading ? (
-        <SkeletonList count={4} variant="row" label="Cargando los pagos" />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => refetch()}
-          retrying={isRefetching}
-          centered
-        />
-      ) : (
-        <FlatList
-          className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-          data={payments}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={({ item, index }) => (
-            <AdminPaymentRow
-              payment={item}
-              first={index === 0}
-              last={index === payments.length - 1}
-            />
-          )}
-          refreshControl={
-            <AppRefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
-            />
-          }
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) loadMore()
-          }}
-          onEndReachedThreshold={0.4}
-          ListEmptyComponent={
-            <EmptyState
-              icon={Receipt}
-              title={
-                status ? 'No hay pagos con ese estado' : 'Todavía no hay pagos'
-              }
-              description={
-                status
-                  ? 'Probá con otro estado o mirá todos.'
-                  : 'Cuando un comprador envíe el comprobante, el pago aparece acá.'
-              }
-              action={
-                status ? (
-                  <AppButton variant="outline" onPress={() => setStatus('')}>
-                    Ver todos
-                  </AppButton>
-                ) : null
-              }
-            />
-          }
-          ListFooterComponent={
-            <ListFooter
-              hasNextPage={Boolean(hasNextPage)}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              onLoadMore={loadMore}
-            />
-          }
+      }
+      loading={isLoading}
+      loadingLabel="Cargando los pagos"
+      error={
+        isError ? getApiErrorMessage(error, 'Error al cargar los pagos') : null
+      }
+      retrying={isRefetching}
+      onRetry={() => refetch()}
+      items={payments}
+      keyExtractor={(payment) => String(payment.id)}
+      renderRow={(payment, index) => (
+        <AdminPaymentRow
+          payment={payment}
+          first={index === 0}
+          last={index === payments.length - 1}
         />
       )}
-    </ScreenShell>
+      empty={{
+        icon: Receipt,
+        title: status ? 'No hay pagos con ese estado' : 'Todavía no hay pagos',
+        description: status
+          ? 'Probá con otro estado o mirá todos.'
+          : 'Cuando un comprador envíe el comprobante, el pago aparece acá.',
+        action: status ? (
+          <AppButton variant="outline" onPress={() => setStatus('')}>
+            Ver todos
+          </AppButton>
+        ) : null,
+      }}
+      pagination={{
+        hasNextPage: Boolean(hasNextPage),
+        isFetchingNextPage,
+        isFetchNextPageError,
+        onLoadMore: loadMore,
+      }}
+    />
   )
 }

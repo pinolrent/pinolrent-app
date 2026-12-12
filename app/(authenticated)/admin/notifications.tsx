@@ -1,21 +1,14 @@
 import { useState } from 'react'
-import { FlatList, View } from 'react-native'
-import { getApiErrorMessage } from '@/utils/errors'
-import { ScreenShell } from '@/components/ScreenShell'
-import { AdminNotificationRow } from '@/components/admin-rows'
-import { ListFooter, FilterPills } from '@/components/admin-list'
+import { View } from 'react-native'
 import { Bell } from 'lucide-react-native'
-import {
-  AppButton,
-  AppCard,
-  AppRefreshControl,
-  EmptyState,
-  ErrorState,
-} from '@/components/ui-kit'
-import { AppInput } from '@/components/fields'
-import { SkeletonList } from '@/components/Skeleton'
-import { useBreakpoints } from '@/hooks/useBreakpoints'
 import { useAdminNotifications } from '@/hooks/useAdmin'
+import { getApiErrorMessage } from '@/utils/errors'
+import { AdminListScreen } from '@/components/AdminListScreen'
+import { AdminNotificationRow } from '@/components/admin-rows'
+import { FilterPills } from '@/components/admin-list'
+import { AppButton, AppCard } from '@/components/ui-kit'
+import { AppInput } from '@/components/fields'
+import { useBreakpoints } from '@/hooks/useBreakpoints'
 import { NOTIFICATION_LABELS } from '@/constants/notification-ui'
 import { NOTIFICATION_KINDS } from '@/types/notification'
 import type { NotificationKind } from '@/types/notification'
@@ -56,14 +49,9 @@ export default function AdminNotificationsScreen() {
 
   const entries = data?.pages.flatMap((page) => page.items) ?? []
   const total = data?.pages[0]?.total ?? 0
-
-  const clearFilters = () => {
-    setKind('')
-    setUserId('')
-    setUnreadOnly(false)
-    setFilters({})
+  const loadMore = () => {
+    void fetchNextPage()
   }
-  const hasFilters = Boolean(filters.kind || filters.user_id || filters.unread)
 
   const applyFilters = (
     next: {
@@ -79,22 +67,21 @@ export default function AdminNotificationsScreen() {
     })
   }
 
-  const loadMore = () => {
-    void fetchNextPage()
+  const clearFilters = () => {
+    setKind('')
+    setUserId('')
+    setUnreadOnly(false)
+    setFilters({})
   }
-
-  const errorMessage = isError
-    ? getApiErrorMessage(error, 'Error al cargar las notificaciones')
-    : null
+  const hasFilters = Boolean(filters.kind || filters.user_id || filters.unread)
 
   return (
-    <ScreenShell
+    <AdminListScreen
       title="Notificaciones"
       subtitle={
         isLoading ? undefined : `${entries.length} de ${total} en total`
       }
-    >
-      <View className="pb-3">
+      filters={
         <AppCard>
           <View className={isPhone ? 'gap-3' : 'flex-row items-end gap-3'}>
             <View className="flex-1">
@@ -128,75 +115,45 @@ export default function AdminNotificationsScreen() {
             }}
           />
         </AppCard>
-      </View>
-      {isLoading ? (
-        <SkeletonList
-          count={4}
-          variant="row"
-          label="Cargando las notificaciones"
-        />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => refetch()}
-          retrying={isRefetching}
-          centered
-        />
-      ) : (
-        <FlatList
-          className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-          data={entries}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={({ item, index }) => (
-            <AdminNotificationRow
-              notification={item}
-              first={index === 0}
-              last={index === entries.length - 1}
-            />
-          )}
-          refreshControl={
-            <AppRefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
-            />
-          }
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) loadMore()
-          }}
-          onEndReachedThreshold={0.4}
-          ListEmptyComponent={
-            <EmptyState
-              icon={Bell}
-              title={
-                hasFilters
-                  ? 'No hay notificaciones con ese filtro'
-                  : 'Todavía no hay notificaciones'
-              }
-              description={
-                hasFilters
-                  ? 'Probá con otro tipo, otra cuenta o con «todas».'
-                  : 'Cada evento de reserva deja una notificación para el usuario.'
-              }
-              action={
-                hasFilters ? (
-                  <AppButton variant="outline" onPress={clearFilters}>
-                    Limpiar filtros
-                  </AppButton>
-                ) : null
-              }
-            />
-          }
-          ListFooterComponent={
-            <ListFooter
-              hasNextPage={Boolean(hasNextPage)}
-              isFetchingNextPage={isFetchingNextPage}
-              isFetchNextPageError={isFetchNextPageError}
-              onLoadMore={loadMore}
-            />
-          }
+      }
+      loading={isLoading}
+      loadingLabel="Cargando las notificaciones"
+      error={
+        isError
+          ? getApiErrorMessage(error, 'Error al cargar las notificaciones')
+          : null
+      }
+      retrying={isRefetching}
+      onRetry={() => refetch()}
+      items={entries}
+      keyExtractor={(entry) => String(entry.id)}
+      renderRow={(entry, index) => (
+        <AdminNotificationRow
+          notification={entry}
+          first={index === 0}
+          last={index === entries.length - 1}
         />
       )}
-    </ScreenShell>
+      empty={{
+        icon: Bell,
+        title: hasFilters
+          ? 'No hay notificaciones con ese filtro'
+          : 'Todavía no hay notificaciones',
+        description: hasFilters
+          ? 'Probá con otro tipo, otra cuenta o con «todas».'
+          : 'Cada evento de reserva deja una notificación para el usuario.',
+        action: hasFilters ? (
+          <AppButton variant="outline" onPress={clearFilters}>
+            Limpiar filtros
+          </AppButton>
+        ) : null,
+      }}
+      pagination={{
+        hasNextPage: Boolean(hasNextPage),
+        isFetchingNextPage,
+        isFetchNextPageError,
+        onLoadMore: loadMore,
+      }}
+    />
   )
 }

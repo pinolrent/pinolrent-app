@@ -1,23 +1,15 @@
 import { useEffect, useState } from 'react'
-import { FlatList, View } from 'react-native'
+import { View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Car } from 'lucide-react-native'
 import { useAdminCars } from '@/hooks/useAdmin'
 import { useTransientNotice } from '@/hooks/useTransientNotice'
 import { getApiErrorMessage } from '@/utils/errors'
-import { ScreenShell } from '@/components/ScreenShell'
+import { AdminListScreen } from '@/components/AdminListScreen'
 import { AdminCarRow } from '@/components/admin-rows'
-import { ListFooter, FilterPills } from '@/components/admin-list'
-import { Car } from 'lucide-react-native'
-import {
-  AppButton,
-  AppCard,
-  EmptyState,
-  ErrorState,
-  AppRefreshControl,
-  SuccessNote,
-} from '@/components/ui-kit'
+import { FilterPills } from '@/components/admin-list'
+import { AppButton, AppCard } from '@/components/ui-kit'
 import { AppInput } from '@/components/fields'
-import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
 import type { AdminCarFilters } from '@/types/admin'
 
@@ -27,18 +19,21 @@ const ACTIVE_OPTIONS = [
   { value: 'inactive', label: 'Inactivos' },
 ] as const
 
+type ActiveFilter = 'active' | 'inactive' | ''
+
 export default function AdminCarsScreen() {
   const router = useRouter()
   const { isPhone } = useBreakpoints()
   const { deleted } = useLocalSearchParams<{ deleted?: string }>()
   const [notice, setNotice] = useTransientNotice()
   const [search, setSearch] = useState('')
-  const [active, setActive] = useState<'active' | 'inactive' | ''>('')
+  const [active, setActive] = useState<ActiveFilter>('')
   const [filters, setFilters] = useState<AdminCarFilters>({})
 
   useEffect(() => {
     if (deleted) setNotice('Auto eliminado')
   }, [deleted, setNotice])
+
   const {
     data,
     isLoading,
@@ -58,7 +53,7 @@ export default function AdminCarsScreen() {
     void fetchNextPage()
   }
 
-  const applyFilters = (nextActive: 'active' | 'inactive' | '' = active) => {
+  const applyFilters = (nextActive: ActiveFilter = active) => {
     const q = search.trim()
     setFilters({
       q: q || undefined,
@@ -78,16 +73,12 @@ export default function AdminCarsScreen() {
   }
   const hasFilters = Boolean(filters.q) || filters.active !== undefined
 
-  const errorMessage = isError
-    ? getApiErrorMessage(error, 'Error al cargar los autos')
-    : null
-
   return (
-    <ScreenShell
+    <AdminListScreen
       title="Autos"
       subtitle={isLoading ? undefined : `${cars.length} de ${total} en total`}
-    >
-      <View className="pb-3">
+      notice={notice}
+      filters={
         <AppCard>
           <View className={isPhone ? 'gap-3' : 'flex-row items-end gap-3'}>
             <View className="flex-1">
@@ -112,75 +103,42 @@ export default function AdminCarsScreen() {
             }}
           />
         </AppCard>
-      </View>
-      {isLoading ? (
-        <SkeletonList count={4} variant="row" label="Cargando los autos" />
-      ) : isError ? (
-        <ErrorState
-          message={errorMessage}
-          onRetry={() => refetch()}
-          retrying={isRefetching}
-          centered
+      }
+      loading={isLoading}
+      loadingLabel="Cargando los autos"
+      error={
+        isError ? getApiErrorMessage(error, 'Error al cargar los autos') : null
+      }
+      retrying={isRefetching}
+      onRetry={() => refetch()}
+      items={cars}
+      keyExtractor={(car) => String(car.id)}
+      renderRow={(car, index) => (
+        <AdminCarRow
+          first={index === 0}
+          last={index === cars.length - 1}
+          car={car}
+          onPress={() => router.push(`/(authenticated)/admin/cars/${car.id}`)}
         />
-      ) : (
-        <View className="flex-1 gap-3">
-          <SuccessNote message={notice} />
-          <FlatList
-            className="flex-1"
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 16 }}
-            data={cars}
-            keyExtractor={(item) => String(item.id)}
-            renderItem={({ item, index }) => (
-              <AdminCarRow
-                first={index === 0}
-                last={index === cars.length - 1}
-                car={item}
-                onPress={() =>
-                  router.push(`/(authenticated)/admin/cars/${item.id}`)
-                }
-              />
-            )}
-            refreshControl={
-              <AppRefreshControl
-                refreshing={isRefetching}
-                onRefresh={() => refetch()}
-              />
-            }
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) loadMore()
-            }}
-            onEndReachedThreshold={0.4}
-            ListEmptyComponent={
-              <EmptyState
-                icon={Car}
-                title={
-                  hasFilters ? 'Ningún auto coincide' : 'Todavía no hay autos'
-                }
-                description={
-                  hasFilters
-                    ? 'Probá con otro texto o cambió el filtro de estado.'
-                    : 'Los autos que publiquen los vendedores aparecen acá.'
-                }
-                action={
-                  hasFilters ? (
-                    <AppButton variant="outline" onPress={clearFilters}>
-                      Limpiar filtros
-                    </AppButton>
-                  ) : null
-                }
-              />
-            }
-            ListFooterComponent={
-              <ListFooter
-                hasNextPage={Boolean(hasNextPage)}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                onLoadMore={loadMore}
-              />
-            }
-          />
-        </View>
       )}
-    </ScreenShell>
+      empty={{
+        icon: Car,
+        title: hasFilters ? 'Ningún auto coincide' : 'Todavía no hay autos',
+        description: hasFilters
+          ? 'Probá con otro texto o cambió el filtro de estado.'
+          : 'Los autos que publiquen los vendedores aparecen acá.',
+        action: hasFilters ? (
+          <AppButton variant="outline" onPress={clearFilters}>
+            Limpiar filtros
+          </AppButton>
+        ) : null,
+      }}
+      pagination={{
+        hasNextPage: Boolean(hasNextPage),
+        isFetchingNextPage,
+        isFetchNextPageError,
+        onLoadMore: loadMore,
+      }}
+    />
   )
 }
