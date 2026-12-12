@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { ChevronRight } from 'lucide-react-native'
 import { useThemeColors } from '@/hooks/useThemeColors'
@@ -35,7 +35,7 @@ function rowClassName(first?: boolean, last?: boolean) {
   return `min-h-20 flex-row items-center gap-3 px-4 py-3 ${rowSurface(first, last)}`
 }
 
-export function AdminUserRow({
+function AdminUserRowImpl({
   user,
   onPress,
   first,
@@ -57,7 +57,10 @@ export function AdminUserRow({
       className={rowClassName(first, last)}
     >
       <View className="flex-1 gap-2">
-        <Text numberOfLines={1} className="text-base font-semibold text-foreground">
+        <Text
+          numberOfLines={1}
+          className="text-base font-semibold text-foreground"
+        >
           {user.email}
         </Text>
         <View className="flex-row flex-wrap items-center gap-2">
@@ -84,7 +87,7 @@ export function AdminUserRow({
   )
 }
 
-export function AdminCarRow({
+function AdminCarRowImpl({
   car,
   onPress,
   first,
@@ -107,7 +110,10 @@ export function AdminCarRow({
     >
       <CarPhoto uri={car.photo_url} name={car.name} variant="row" />
       <View className="flex-1 gap-1">
-        <Text numberOfLines={1} className="text-base font-semibold text-foreground">
+        <Text
+          numberOfLines={1}
+          className="text-base font-semibold text-foreground"
+        >
           {car.name}
         </Text>
         <Text style={NUMERIC} className="text-sm text-muted-foreground">
@@ -127,7 +133,7 @@ export function AdminCarRow({
   )
 }
 
-export function AdminReservationRow({
+function AdminReservationRowImpl({
   reservation,
   action,
   first,
@@ -173,7 +179,7 @@ export function AdminReservationRow({
   )
 }
 
-export function AdminPaymentRow({
+function AdminPaymentRowImpl({
   payment,
   first,
   last,
@@ -211,7 +217,7 @@ export function AdminPaymentRow({
   )
 }
 
-export function AdminAuditRow({
+function AdminAuditRowImpl({
   entry,
   first,
   last,
@@ -238,7 +244,7 @@ export function AdminAuditRow({
   )
 }
 
-export function AdminNotificationRow({
+function AdminNotificationRowImpl({
   notification,
   first,
   last,
@@ -254,7 +260,8 @@ export function AdminNotificationRow({
           {NOTIFICATION_LABELS[notification.kind]}
         </Text>
         <Text numberOfLines={1} className="text-xs text-muted-foreground">
-          Cuenta #{notification.user_id} · Reserva #{notification.reservation_id}
+          Cuenta #{notification.user_id} · Reserva #
+          {notification.reservation_id}
         </Text>
         {notificationAction(notification.kind, 'admin') ? (
           <Text className="text-sm font-semibold text-foreground">
@@ -273,3 +280,10 @@ export function AdminNotificationRow({
     </View>
   )
 }
+
+export const AdminUserRow = memo(AdminUserRowImpl)
+export const AdminCarRow = memo(AdminCarRowImpl)
+export const AdminReservationRow = memo(AdminReservationRowImpl)
+export const AdminPaymentRow = memo(AdminPaymentRowImpl)
+export const AdminAuditRow = memo(AdminAuditRowImpl)
+export const AdminNotificationRow = memo(AdminNotificationRowImpl)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Car as CarIcon } from 'lucide-react-native'
 import { View, FlatList, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -119,13 +119,16 @@ export default function CatalogScreen() {
     ? `${cars.length} ${cars.length === 1 ? 'resultado' : 'resultados'} · ${formatDate(filters.start_date!)} → ${formatDate(filters.end_date!)}`
     : countLabel
 
-  const renderItem = ({ item, index }: { item: Car; index: number }) => (
-    <CarListRow
-      car={item}
-      first={index === 0}
-      last={index === cars.length - 1}
-      onPress={() => router.push(`/(authenticated)/(buyer)/car/${item.id}`)}
-    />
+  const renderItem = useCallback(
+    ({ item, index }: { item: Car; index: number }) => (
+      <CarListRow
+        car={item}
+        first={index === 0}
+        last={index === cars.length - 1}
+        onPress={() => router.push(`/(authenticated)/(buyer)/car/${item.id}`)}
+      />
+    ),
+    [cars.length, router]
   )
 
   return (
@@ -177,7 +180,10 @@ export default function CatalogScreen() {
         <View
           className={`flex-row items-center justify-between gap-3 px-4 py-1 ${CARD_SURFACE}`}
         >
-          <Text numberOfLines={1} className="flex-1 text-sm text-muted-foreground">
+          <Text
+            numberOfLines={1}
+            className="flex-1 text-sm text-muted-foreground"
+          >
             {filtered
               ? `Del ${formatDate(filters.start_date!)} al ${formatDate(filters.end_date!)}`
               : 'Sin filtro de fechas'}
