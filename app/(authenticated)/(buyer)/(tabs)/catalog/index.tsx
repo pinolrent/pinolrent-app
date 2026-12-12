@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import Animated from 'react-native-reanimated'
 import { Car as CarIcon } from 'lucide-react-native'
 import { View, FlatList, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -22,12 +23,15 @@ import {
 } from '@/components/ui-kit'
 import { ListFooter } from '@/components/admin-list'
 import { DateField } from '@/components/DateField'
+import { enterFade } from '@/constants/motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 const PAGE_SIZE = 10
 
 export default function CatalogScreen() {
   const router = useRouter()
   const { isPhone } = useBreakpoints()
+  const reduceMotion = useReduceMotion()
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [startFilterError, setStartFilterError] = useState<string | null>(null)
@@ -226,55 +230,58 @@ export default function CatalogScreen() {
           centered
         />
       ) : (
-        <ListGroup fill bordered={false}>
-          <FlatList
-            className="flex-1"
-            data={cars}
-            keyExtractor={(item) => String(item.id)}
-            renderItem={renderItem}
-            contentContainerStyle={{ flexGrow: 1 }}
-            refreshControl={
-              <AppRefreshControl
-                refreshing={isRefetching}
-                onRefresh={() => refetch()}
-              />
-            }
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) loadNextPage()
-            }}
-            onEndReachedThreshold={0.4}
-            ListEmptyComponent={
-              <EmptyState
-                icon={CarIcon}
-                title={
-                  filtered
-                    ? 'Ningún auto libre en esas fechas'
-                    : 'Todavía no hay autos publicados'
-                }
-                description={
-                  filtered
-                    ? 'Probá con otro rango de fechas o mirá todos los autos disponibles.'
-                    : 'Cuando un vendedor publique un auto, va a aparecer acá para reservarlo.'
-                }
-                action={
-                  filtered ? (
-                    <AppButton variant="outline" onPress={clearFilters}>
-                      Ver todos los autos
-                    </AppButton>
-                  ) : null
-                }
-              />
-            }
-            ListFooterComponent={
-              <ListFooter
-                hasNextPage={Boolean(hasNextPage)}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                onLoadMore={loadNextPage}
-              />
-            }
-          />
-        </ListGroup>
+        // El paso de skeleton a contenido era un corte seco.
+        <Animated.View entering={enterFade(reduceMotion)} className="flex-1">
+          <ListGroup fill bordered={false}>
+            <FlatList
+              className="flex-1"
+              data={cars}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={renderItem}
+              contentContainerStyle={{ flexGrow: 1 }}
+              refreshControl={
+                <AppRefreshControl
+                  refreshing={isRefetching}
+                  onRefresh={() => refetch()}
+                />
+              }
+              onEndReached={() => {
+                if (hasNextPage && !isFetchingNextPage) loadNextPage()
+              }}
+              onEndReachedThreshold={0.4}
+              ListEmptyComponent={
+                <EmptyState
+                  icon={CarIcon}
+                  title={
+                    filtered
+                      ? 'Ningún auto libre en esas fechas'
+                      : 'Todavía no hay autos publicados'
+                  }
+                  description={
+                    filtered
+                      ? 'Probá con otro rango de fechas o mirá todos los autos disponibles.'
+                      : 'Cuando un vendedor publique un auto, va a aparecer acá para reservarlo.'
+                  }
+                  action={
+                    filtered ? (
+                      <AppButton variant="outline" onPress={clearFilters}>
+                        Ver todos los autos
+                      </AppButton>
+                    ) : null
+                  }
+                />
+              }
+              ListFooterComponent={
+                <ListFooter
+                  hasNextPage={Boolean(hasNextPage)}
+                  isFetchingNextPage={isFetchingNextPage}
+                  isFetchNextPageError={isFetchNextPageError}
+                  onLoadMore={loadNextPage}
+                />
+              }
+            />
+          </ListGroup>
+        </Animated.View>
       )}
     </ScreenShell>
   )

@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/SideNav'
 import { LoadingState } from '@/components/ui-kit'
 import { adminNav } from '@/constants/nav'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 export default function AdminTabsLayout() {
   const token = useAuthStore((s) => s.token)
@@ -16,6 +17,7 @@ export default function AdminTabsLayout() {
   const isLoaded = useAuthStore((s) => s.isLoaded)
   const { isDesktop } = useBreakpoints()
   const theme = useThemeStore((s) => s.theme)
+  const reduceMotion = useReduceMotion()
 
   if (!isLoaded) {
     return <LoadingState />
@@ -31,6 +33,9 @@ export default function AdminTabsLayout() {
             ...(isDesktop
               ? { tabBarStyle: { display: 'none' } }
               : tabBarColors(theme)),
+            // Cambiar de pestaña era un corte seco entre dos pantallas
+            // completas; el fundido dura lo que el resto de la app.
+            animation: reduceMotion ? 'none' : 'fade',
           }}
         >
           <Tabs.Protected

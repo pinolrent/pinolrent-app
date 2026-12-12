@@ -10,6 +10,7 @@ import {
 } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+  FadeIn,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -123,8 +124,11 @@ export function ModalSheet({
           className="absolute inset-0"
         />
         {isDesktop ? (
-          <View
+          <Animated.View
             accessibilityViewIsModal
+            // El `Modal` sólo anima el velo; sin esto el panel aparecía de
+            // golpe en escritorio mientras en mobile entra con spring.
+            entering={reduceMotion ? undefined : FadeIn.duration(MOTION.reveal)}
             className="w-full gap-3 rounded-2xl border border-border bg-card p-4"
             style={{ maxWidth, elevation: MODAL_ELEVATION }}
           >
@@ -136,7 +140,7 @@ export function ModalSheet({
             >
               {children}
             </ScrollView>
-          </View>
+          </Animated.View>
         ) : (
           <Animated.View
             accessibilityViewIsModal

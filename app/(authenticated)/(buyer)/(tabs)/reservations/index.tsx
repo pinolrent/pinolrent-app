@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import Animated from 'react-native-reanimated'
 import { FlatList, Text, View } from 'react-native'
 import { Link, useLocalSearchParams, useRouter } from 'expo-router'
 import { useMyReservations } from '@/hooks/useReservations'
@@ -20,6 +21,8 @@ import {
 import { CalendarDays } from 'lucide-react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
+import { enterFade } from '@/constants/motion'
 
 function canCancel(reservation: Reservation) {
   return reservation.status === 'pending' && !reservation.payment
@@ -27,6 +30,7 @@ function canCancel(reservation: Reservation) {
 
 export default function ReservationsScreen() {
   const router = useRouter()
+  const reduceMotion = useReduceMotion()
   const { contentWidth } = useBreakpoints()
   // La tabla fija 688px de columnas más la celda del auto: por debajo de
   // 880 el auto queda aplastado y las tarjetas leen mejor.
@@ -149,7 +153,10 @@ export default function ReservationsScreen() {
           centered
         />
       ) : (
-        <View className="flex-1 gap-3">
+        <Animated.View
+          entering={enterFade(reduceMotion)}
+          className="flex-1 gap-3"
+        >
           <SuccessNote message={createdNotice} />
           <FlatList
             className="flex-1"
@@ -201,7 +208,7 @@ export default function ReservationsScreen() {
               />
             }
           />
-        </View>
+        </Animated.View>
       )}
     </ScreenShell>
   )
