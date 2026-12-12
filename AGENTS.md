@@ -40,7 +40,8 @@ and throws in prod when it is not `https://`.
 
 ```sh
 npm run typecheck   # tsc --noEmit, gate before every commit
-npm run lint        # eslint ., expo flat config
+npm run lint        # eslint ., expo flat config (components/ui is generated, excluded)
+npm run format:check # prettier --check (the tree is semicolonless; see .prettierignore)
 npm test            # vitest run (unit: src/utils/* and src/constants/theme-colors.test.ts)
 npm run deps:check  # expo install --check: every expo package on the SDK version
 npm start           # expo start (android/ios/web)
