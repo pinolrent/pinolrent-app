@@ -58,7 +58,11 @@ export default function CatalogScreen() {
       end_date: params.end_date,
     })
     setDatesOpen(false)
-  }, [params.start_date, params.end_date])
+    // Se limpian al consumirlos: si quedan en la URL, volver al inicio y buscar
+    // las mismas fechas no vuelve a aplicar nada y siguen los filtros que el
+    // usuario tocó a mano en el catálogo.
+    router.setParams({ start_date: '', end_date: '' })
+  }, [params.start_date, params.end_date, router])
   const {
     data,
     isLoading,
@@ -116,11 +120,14 @@ export default function CatalogScreen() {
     ? getApiErrorMessage(error, 'Error al cargar el catálogo')
     : null
 
+  // El listado llega paginado y la API responde un array sin total: con más
+  // páginas por cargar el subtítulo no puede decir cuántos hay en total.
+  const more = Boolean(hasNextPage)
   const countLabel = `${cars.length} ${
-    cars.length === 1 ? 'auto mostrado' : 'autos mostrados'
-  }`
+    cars.length === 1 ? 'auto' : 'autos'
+  }${more ? ' cargados · hay más' : ''}`
   const subtitle = filtered
-    ? `${cars.length} ${cars.length === 1 ? 'resultado' : 'resultados'} · ${formatDate(filters.start_date!)} → ${formatDate(filters.end_date!)}`
+    ? `${cars.length} ${cars.length === 1 ? 'resultado' : 'resultados'}${more ? ' · hay más' : ''} · ${formatDate(filters.start_date!)} → ${formatDate(filters.end_date!)}`
     : countLabel
 
   const renderItem = useCallback(

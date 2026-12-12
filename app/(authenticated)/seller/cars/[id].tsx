@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -36,8 +36,17 @@ export default function SellerCarDetailScreen() {
   const idNum = Number(id)
   const invalidId = !Number.isFinite(idNum)
   const { container, main, side } = useDetailSplit()
-  const { data, isLoading, isError, error, refetch, isRefetching } =
-    useSellerCars(SUMMARY_LIMIT)
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useSellerCars(SUMMARY_LIMIT)
   const updateCar = useUpdateSellerCar()
   const deleteCar = useDeleteSellerCar()
   const [notice, setNotice] = useTransientNotice()
@@ -46,6 +55,15 @@ export default function SellerCarDetailScreen() {
   const car = data?.pages
     .flatMap((page) => page)
     .find((item) => item.id === idNum)
+
+  // El listado llega paginado: si el auto todavía no está entre lo cargado se
+  // piden páginas hasta encontrarlo o agotar la lista. Antes se rendía en la
+  // primera página y el detalle decía "no encontramos ese auto" con el auto
+  // publicado.
+  useEffect(() => {
+    if (car || !hasNextPage || isFetchingNextPage) return
+    void fetchNextPage()
+  }, [car, hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar el auto')
