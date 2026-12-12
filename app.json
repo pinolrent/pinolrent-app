@@ -48,7 +48,8 @@
         {
           "photosPermission": "PinolRent usa tus fotos para subir las imágenes de los autos y el comprobante de pago."
         }
-      ]
+      ],
+      "expo-image"
     ],
     "extra": {
       "router": {},

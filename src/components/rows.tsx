@@ -1,5 +1,6 @@
 import { memo, useState, type ReactNode } from 'react'
-import { Image, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+import { Image } from 'expo-image'
 import { ChevronRight } from 'lucide-react-native'
 import { resolveImageUrl } from '@/utils/errors'
 import { useThemeColors } from '@/hooks/useThemeColors'
@@ -10,6 +11,8 @@ import { StatusBadge } from '@/components/fields'
 import { AppPressable, CARD_SURFACE, rowSurface } from '@/components/ui-kit'
 import { DISPLAY, NUMERIC } from '@/constants/typography'
 import { CARD_WIDTH } from '@/constants/layout'
+import { MOTION } from '@/constants/motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -38,6 +41,7 @@ function CarPhotoImpl({
   variant?: 'card' | 'row'
 }) {
   const [failed, setFailed] = useState(false)
+  const reduceMotion = useReduceMotion()
   const resolved = resolveImageUrl(uri)
   const isRow = variant === 'row'
   const box = isRow ? 'h-16 w-16' : 'aspect-[3/2] w-full'
@@ -61,10 +65,16 @@ function CarPhotoImpl({
 
   return (
     <View className={`${box} overflow-hidden rounded-lg bg-muted`}>
+      {/* expo-image cachea en memoria y en disco: volver al catálogo o abrir el
+          detalle ya no vuelve a bajar la misma foto. El fundido de entrada
+          respeta el presupuesto de movimiento de la app. */}
       <Image
-        className="h-full w-full"
-        source={{ uri: resolved }}
-        resizeMode="cover"
+        style={{ width: '100%', height: '100%' }}
+        source={resolved}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={resolved}
+        transition={reduceMotion ? 0 : MOTION.reveal}
         accessible={false}
         onError={() => setFailed(true)}
       />
