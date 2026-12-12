@@ -1,4 +1,8 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios'
+import axios, {
+  create,
+  isAxiosError,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import { router } from 'expo-router'
 import { API_URL } from '@/constants/config'
 import { useAuthStore } from '@/stores/auth.store'
@@ -11,7 +15,7 @@ declare module 'axios' {
   }
 }
 
-const api = axios.create({
+const api = create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
@@ -31,7 +35,7 @@ const NO_RETRY_URLS = ['/auth/login', '/auth/refresh', '/auth/register']
 // refresh invalidan la sesión. La API responde 500 cuando el fallo es suyo:
 // ahí se conserva la sesión y el error se propaga para reintentar.
 function refreshInvalidatesSession(err: unknown): boolean {
-  if (!axios.isAxiosError(err)) return false
+  if (!isAxiosError(err)) return false
   const status = err.response?.status
   return status === 401 || status === 403
 }
@@ -65,8 +69,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const config = error.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean })
-      | undefined
+      (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined
     if (config?.skipAuthRefresh) {
       return Promise.reject(error)
     }

@@ -43,7 +43,9 @@ export default function RootLayout() {
       useAuthStore.setState({ isLoaded: true })
     })
     loadTheme()
-  }, [])
+    // Las acciones de zustand son estables: el arreglo vacío es correcto y
+    // agregarlas solo evita que el linter las reclame.
+  }, [loadFromStorage, loadTheme])
 
   useEffect(() => {
     // El build web sirve su shell por defecto en inglés; el idioma del

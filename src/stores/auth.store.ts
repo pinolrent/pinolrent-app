@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { isAxiosError } from 'axios'
 import { create } from 'zustand'
 import api from '@/services/api'
 import { storage } from '@/utils/storage'
@@ -59,7 +59,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       // Un fallo sin respuesta (red caída) o un 5xx no dicen nada de la
       // sesión: se conservan las credenciales para reintentar más tarde.
       const undecided = (err: unknown) => {
-        if (!axios.isAxiosError(err)) return true
+        if (!isAxiosError(err)) return true
         const status = err.response?.status
         return status === undefined || status >= 500
       }
@@ -76,11 +76,7 @@ export const useAuthStore = create<AuthState>((set) => ({
           set({ token, refreshToken, user: null })
           return
         }
-        if (
-          axios.isAxiosError(err) &&
-          err.response?.status === 401 &&
-          refreshToken
-        ) {
+        if (isAxiosError(err) && err.response?.status === 401 && refreshToken) {
           try {
             const pair = await api
               .post<{ token: string; refresh_token: string }>('/auth/refresh', {

@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { isAxiosError } from 'axios'
 import type { ApiError } from '@/types/api'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -65,7 +65,7 @@ export function resolveImageUrl(value: string | undefined): string | undefined {
 }
 
 export function isInvalidCredentialsError(err: unknown): boolean {
-  if (!axios.isAxiosError<ApiError>(err)) return false
+  if (!isAxiosError<ApiError>(err)) return false
   const data = err.response?.data as ApiError | string | undefined
   const message =
     typeof data === 'string' ? data : (data?.error ?? data?.message)
@@ -76,7 +76,7 @@ export function isInvalidCredentialsError(err: unknown): boolean {
 }
 
 export function getApiErrorMessage(err: unknown, fallback: string): string {
-  if (axios.isAxiosError<ApiError>(err)) {
+  if (isAxiosError<ApiError>(err)) {
     if (!err.response) {
       if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT') {
         return 'La solicitud tardó demasiado, reintenta'
