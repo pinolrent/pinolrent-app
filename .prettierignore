@@ -1,0 +1,18 @@
+# Dependencias y artefactos de build
+node_modules/
+dist/
+web-build/
+.expo/
+
+# Carpetas nativas generadas por expo prebuild
+/android/
+/ios/
+
+# Primitivas de gluestack (código generado, se regenera con el CLI)
+components/ui/
+
+# Tipos generados por uniwind
+uniwind-types.d.ts
+
+# Lockfile
+package-lock.json

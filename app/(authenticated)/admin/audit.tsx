@@ -62,7 +62,8 @@ export default function AdminAuditScreen() {
     const parsed = Number(nextActor.trim())
     setFilters({
       action: nextAction || undefined,
-      actor_id: nextActor.trim() && Number.isFinite(parsed) ? parsed : undefined,
+      actor_id:
+        nextActor.trim() && Number.isFinite(parsed) ? parsed : undefined,
     })
   }
 
@@ -80,7 +81,9 @@ export default function AdminAuditScreen() {
   return (
     <ScreenShell
       title="Auditoría"
-      subtitle={isLoading ? undefined : `${entries.length} de ${total} en total`}
+      subtitle={
+        isLoading ? undefined : `${entries.length} de ${total} en total`
+      }
     >
       <View className="pb-3">
         <AppCard>

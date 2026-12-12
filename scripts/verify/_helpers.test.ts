@@ -53,7 +53,9 @@ describe('tamperedToken', () => {
 
     const tampered = tamperedToken(flaky)
     expect(tampered).not.toBe(flaky)
-    expect(tampered.split('.').slice(0, 2)).toEqual(flaky.split('.').slice(0, 2))
+    expect(tampered.split('.').slice(0, 2)).toEqual(
+      flaky.split('.').slice(0, 2)
+    )
     expect(signatureBytes(tampered).equals(signatureBytes(flaky))).toBe(false)
   })
 })

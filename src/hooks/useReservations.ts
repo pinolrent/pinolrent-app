@@ -7,10 +7,7 @@ import {
 import { reservationsService } from '@/services/reservations.service'
 import { queryKeys } from '@/constants/query-keys'
 import { LIST_PAGE_SIZE } from '@/constants/lists'
-import type {
-  CreateReservationRequest,
-  Reservation,
-} from '@/types/reservation'
+import type { CreateReservationRequest, Reservation } from '@/types/reservation'
 
 function invalidateReservationCaches(
   queryClient: ReturnType<typeof useQueryClient>

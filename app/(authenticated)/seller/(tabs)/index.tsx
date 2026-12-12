@@ -54,6 +54,10 @@ export default function SellerHomeScreen() {
   const toAnswer = list.filter((r) => r.status === 'pending').length
   const accepted = list.filter((r) => r.status === 'accepted').length
   const confirmed = list.filter((r) => r.status === 'confirmed').length
+  // El API corta en SUMMARY_LIMIT: arriba de ese tope los totales de abajo
+  // salen de una ventana y hay que decirlo, no mostrar un número que miente.
+  const truncated =
+    allCars.length >= SUMMARY_LIMIT || list.length >= SUMMARY_LIMIT
   // La reserva no trae fecha de alta en el contrato, así que el orden lo da el
   // id, que es creciente: las últimas tres que entraron.
   const latest = [...list].sort((a, b) => b.id - a.id).slice(0, 3)
@@ -84,7 +88,9 @@ export default function SellerHomeScreen() {
         <View className="gap-6">
           {toAnswer > 0 ? (
             <AppCard
-              onPress={() => router.push('/(authenticated)/seller/reservations')}
+              onPress={() =>
+                router.push('/(authenticated)/seller/reservations')
+              }
               accessibilityLabel="Ver las reservas por responder"
             >
               <View className="flex-row items-center justify-between gap-3">
@@ -112,6 +118,11 @@ export default function SellerHomeScreen() {
                 value={formatPrice(earnings)}
               />
             </View>
+            {truncated ? (
+              <Text className="text-xs text-muted-foreground">
+                Calculado sobre tus últimas {SUMMARY_LIMIT} reservas y autos.
+              </Text>
+            ) : null}
           </View>
 
           {/* Últimas reservas: el hueco del inicio con datos reales, y con la

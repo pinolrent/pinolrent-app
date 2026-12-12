@@ -1,7 +1,13 @@
 import { useEffect } from 'react'
-import { Platform } from 'react-native'
+import { AppState, Platform, type AppStateStatus } from 'react-native'
 import { Slot } from 'expo-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+  onlineManager,
+} from '@tanstack/react-query'
+import NetInfo from '@react-native-community/netinfo'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaListener } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
@@ -26,6 +32,27 @@ const queryClient = new QueryClient({
   },
 })
 
+// React Query no adivina el ciclo de vida de la app: sin estas dos conexiones el
+// sondeo de no leídas seguía pidiendo red con la app en segundo plano y, al
+// volver, la pantalla mostraba datos viejos hasta el staleTime. Con el foco
+// conectado, volver a la app refresca lo que esté vencido.
+focusManager.setEventListener((handleFocus) => {
+  const subscription = AppState.addEventListener(
+    'change',
+    (status: AppStateStatus) => {
+      handleFocus(status === 'active')
+    }
+  )
+  return () => subscription.remove()
+})
+
+// Sin red, una consulta no debe esperar los 15 s del timeout para fallar.
+onlineManager.setEventListener((setOnline) =>
+  NetInfo.addEventListener((state) => {
+    setOnline(Boolean(state.isConnected))
+  })
+)
+
 export default function RootLayout() {
   const loadFromStorage = useAuthStore((s) => s.loadFromStorage)
   const loadTheme = useThemeStore((s) => s.loadTheme)
@@ -43,7 +70,9 @@ export default function RootLayout() {
       useAuthStore.setState({ isLoaded: true })
     })
     loadTheme()
-  }, [])
+    // Las acciones de zustand son estables: el arreglo vacío es correcto y
+    // agregarlas solo evita que el linter las reclame.
+  }, [loadFromStorage, loadTheme])
 
   useEffect(() => {
     // El build web sirve su shell por defecto en inglés; el idioma del

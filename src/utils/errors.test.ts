@@ -1,4 +1,4 @@
-import axios from 'axios'
+import { isAxiosError } from 'axios'
 import { describe, expect, it } from 'vitest'
 import {
   getApiErrorMessage,
@@ -83,7 +83,7 @@ describe('getApiErrorMessage', () => {
   })
 
   it('detects real axios errors', () => {
-    expect(axios.isAxiosError({ isAxiosError: true })).toBe(true)
+    expect(isAxiosError({ isAxiosError: true })).toBe(true)
   })
 
   it('reads message and errors shapes', () => {
@@ -163,7 +163,9 @@ describe('validators', () => {
   it('translates new backend messages', () => {
     const tooLong = {
       isAxiosError: true,
-      response: { data: { error: 'reservation cannot be longer than 30 days' } },
+      response: {
+        data: { error: 'reservation cannot be longer than 30 days' },
+      },
       message: 'axios',
     }
     expect(getApiErrorMessage(tooLong, 'fallback')).toBe(
@@ -231,9 +233,9 @@ describe('new api messages', () => {
   })
 
   it('translates the upload guards', () => {
-    expect(
-      getApiErrorMessage(fromApi('invalid image data'), 'fallback')
-    ).toBe('La imagen está dañada o no se pudo procesar')
+    expect(getApiErrorMessage(fromApi('invalid image data'), 'fallback')).toBe(
+      'La imagen está dañada o no se pudo procesar'
+    )
     expect(
       getApiErrorMessage(fromApi('image dimensions too large', 413), 'fallback')
     ).toBe('La imagen es demasiado grande (máx. 50 MP)')
@@ -274,7 +276,10 @@ describe('two-step and admin messages', () => {
       )
     ).toBe('Esas fechas se cruzan con otra reserva')
     expect(
-      getApiErrorMessage(fromApi('no payment recorded for this reservation'), 'fallback')
+      getApiErrorMessage(
+        fromApi('no payment recorded for this reservation'),
+        'fallback'
+      )
     ).toBe('El comprador todavía no registró el pago')
     expect(
       getApiErrorMessage(fromApi('reservation is not accepted'), 'fallback')
@@ -284,13 +289,20 @@ describe('two-step and admin messages', () => {
         fromApi('payment already recorded, cannot cancel'),
         'fallback'
       )
-    ).toBe('Ya registraste un pago para esta reserva: pídele al vendedor que la rechace')
+    ).toBe(
+      'Ya registraste un pago para esta reserva: pídele al vendedor que la rechace'
+    )
   })
 
   it('translates the admin user messages', () => {
     expect(
-      getApiErrorMessage(fromApi('user has future reservations, cannot revoke seller'), 'fallback')
-    ).toBe('Tiene reservas futuras: resuélvelas antes de quitarle la opción de vender')
+      getApiErrorMessage(
+        fromApi('user has future reservations, cannot revoke seller'),
+        'fallback'
+      )
+    ).toBe(
+      'Tiene reservas futuras: resuélvelas antes de quitarle la opción de vender'
+    )
     expect(
       getApiErrorMessage(fromApi('cannot suspend yourself', 400), 'fallback')
     ).toBe('No puedes suspender tu propia cuenta')
@@ -309,9 +321,9 @@ describe('two-step and admin messages', () => {
     expect(
       getApiErrorMessage(fromApi('insufficient permissions', 403), 'fallback')
     ).toBe('No tienes permiso para esta acción')
-    expect(getApiErrorMessage(fromApi('invalid or expired token', 401), 'fallback')).toBe(
-      'Tu sesión expiró, inicia sesión de nuevo'
-    )
+    expect(
+      getApiErrorMessage(fromApi('invalid or expired token', 401), 'fallback')
+    ).toBe('Tu sesión expiró, inicia sesión de nuevo')
     expect(getApiErrorMessage(fromApi('invalid kind', 400), 'fallback')).toBe(
       'Revisa los filtros e inténtalo de nuevo'
     )

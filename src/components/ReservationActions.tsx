@@ -241,7 +241,6 @@ export function PayReservationBlock({
     setOpen(true)
   }
 
-
   const submit = () => {
     const proof = proofUrl.trim()
     if (proof.length > 0 && !isImageUrl(proof)) {

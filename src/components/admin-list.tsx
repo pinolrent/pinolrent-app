@@ -32,9 +32,7 @@ export function FilterPills<T extends string>({
               aria-checked={selected}
               onPress={() => onChange(option.value)}
               className={`min-h-11 justify-center rounded-full border px-4 ${
-                selected
-                  ? 'border-primary bg-primary'
-                  : 'border-border bg-card'
+                selected ? 'border-primary bg-primary' : 'border-border bg-card'
               }`}
             >
               <Text

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -35,16 +35,32 @@ export default function AdminCarDetailScreen() {
   const idNum = Number(id)
   const invalidId = !Number.isFinite(idNum)
   const { container, main, side } = useDetailSplit()
-  const { data, isLoading, isError, error, refetch, isRefetching } =
-    useAdminCars()
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useAdminCars()
   const updateCar = useUpdateAdminCar()
   const deleteCar = useDeleteAdminCar()
   const [notice, setNotice] = useTransientNotice()
   const [editOpen, setEditOpen] = useState(false)
 
-  const car = data?.pages.flatMap((page) => page.items).find(
-    (item) => item.id === idNum
-  )
+  const car = data?.pages
+    .flatMap((page) => page.items)
+    .find((item) => item.id === idNum)
+
+  // Igual que en el detalle del vendedor: la lista del admin trae 20 filas por
+  // página, así que se sigue pidiendo hasta encontrar el auto o terminar.
+  useEffect(() => {
+    if (car || !hasNextPage || isFetchingNextPage) return
+    void fetchNextPage()
+  }, [car, hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar el auto')
@@ -115,7 +131,10 @@ export default function AdminCarDetailScreen() {
                 {formatPricePerDay(car.price_per_day)}
               </Text>
               {car.owner_email ? (
-                <Text numberOfLines={1} className="text-sm text-muted-foreground">
+                <Text
+                  numberOfLines={1}
+                  className="text-sm text-muted-foreground"
+                >
                   {car.owner_email}
                 </Text>
               ) : null}

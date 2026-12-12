@@ -26,9 +26,7 @@ describe('theme colors', () => {
     it(`mirrors the ${variant} tokens in global.css`, () => {
       const block = variantBlock(variant)
       for (const [key, token] of Object.entries(TOKENS)) {
-        const match = block.match(
-          new RegExp(`--color-${token}:\\s*([^;]+);`)
-        )
+        const match = block.match(new RegExp(`--color-${token}:\\s*([^;]+);`))
         expect(match, `--color-${token} in ${variant}`).not.toBeNull()
         expect(
           THEME_COLORS[variant][key as keyof (typeof THEME_COLORS)['light']]

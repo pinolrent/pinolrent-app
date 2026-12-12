@@ -22,7 +22,9 @@ export default function SellerLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('seller'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('seller'))}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="reservations/[id]"
@@ -48,10 +50,7 @@ export default function SellerLayout() {
           options={{
             headerShown: true,
             title: 'Cambiar contraseña',
-            ...headerBackOptions(
-              theme,
-              '/(authenticated)/seller/profile/edit'
-            ),
+            ...headerBackOptions(theme, '/(authenticated)/seller/profile/edit'),
             ...headerColors(theme),
           }}
         />

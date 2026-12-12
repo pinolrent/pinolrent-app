@@ -22,7 +22,9 @@ export default function AdminLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('admin'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('admin'))}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="audit"

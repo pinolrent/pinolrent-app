@@ -76,9 +76,7 @@ describe('notificationTarget', () => {
 
   it('isNotificationNavigable reflects navigation', () => {
     expect(isNotificationNavigable('reservation.requested', 'buyer')).toBe(true)
-    expect(
-      isNotificationNavigable('reservation.accepted', 'seller')
-    ).toBe(true)
+    expect(isNotificationNavigable('reservation.accepted', 'seller')).toBe(true)
     expect(isNotificationNavigable('reservation.confirmed', 'admin')).toBe(
       false
     )
@@ -98,21 +96,21 @@ describe('notificationAction', () => {
       label: 'Subí el comprobante de pago',
       action: true,
     })
-    expect(notificationAction('reservation.correction_requested', 'buyer')).toEqual(
-      {
-        label: 'Subí un comprobante nuevo',
-        action: true,
-      }
-    )
+    expect(
+      notificationAction('reservation.correction_requested', 'buyer')
+    ).toEqual({
+      label: 'Subí un comprobante nuevo',
+      action: true,
+    })
   })
 
   it('names the other party when the reservation is confirmed', () => {
-    expect(notificationAction('reservation.confirmed', 'buyer')?.label).toContain(
-      'con el vendedor'
-    )
-    expect(notificationAction('reservation.confirmed', 'seller')?.label).toContain(
-      'con el comprador'
-    )
+    expect(
+      notificationAction('reservation.confirmed', 'buyer')?.label
+    ).toContain('con el vendedor')
+    expect(
+      notificationAction('reservation.confirmed', 'seller')?.label
+    ).toContain('con el comprador')
     expect(notificationAction('reservation.confirmed', 'buyer')?.action).toBe(
       false
     )
@@ -128,12 +126,12 @@ describe('notificationAction', () => {
   })
 
   it('only points admins at a new proof to validate', () => {
-    expect(notificationAction('reservation.correction_submitted', 'admin')).toEqual(
-      {
-        label: 'Hay un comprobante nuevo para validar',
-        action: true,
-      }
-    )
+    expect(
+      notificationAction('reservation.correction_submitted', 'admin')
+    ).toEqual({
+      label: 'Hay un comprobante nuevo para validar',
+      action: true,
+    })
     expect(notificationAction('reservation.requested', 'admin')).toBeNull()
   })
 

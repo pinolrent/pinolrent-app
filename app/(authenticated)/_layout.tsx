@@ -51,13 +51,19 @@ export default function AuthenticatedLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('buyer'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('buyer'))}
+      >
         <Stack.Screen name="(buyer)" />
       </Stack.Protected>
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('seller'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('seller'))}
+      >
         <Stack.Screen name="seller" />
       </Stack.Protected>
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('admin'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('admin'))}
+      >
         <Stack.Screen name="admin" />
       </Stack.Protected>
     </Stack>

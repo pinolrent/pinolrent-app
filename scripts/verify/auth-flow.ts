@@ -11,7 +11,10 @@ const SELLER_EMAIL = `flow_${STAMP}seller@example.com`
 
 async function main() {
   const stamp = Date.now()
-  const buyer = await registerOrLogin(`compra_${stamp}@example.com`, 'secret123')
+  const buyer = await registerOrLogin(
+    `compra_${stamp}@example.com`,
+    'secret123'
+  )
   const buyerMe = await me(buyer.token)
   check('login buyer devuelve token', !!buyer.token)
   check(
@@ -23,7 +26,11 @@ async function main() {
     buyerMe.body
   )
 
-  const seller = await registerOrLogin(`vende_${stamp}@example.com`, 'secret123', '+56912345678')
+  const seller = await registerOrLogin(
+    `vende_${stamp}@example.com`,
+    'secret123',
+    '+56912345678'
+  )
   const sellerMe = await me(seller.token)
   check('login seller devuelve token', !!seller.token)
   check(
@@ -43,9 +50,17 @@ async function main() {
   // Una sola cuenta por email: el teléfono es lo que habilita vender.
   const regSell = await api('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ email: SELLER_EMAIL, password: 'secret123', phone: '+56912345678' }),
+    body: JSON.stringify({
+      email: SELLER_EMAIL,
+      password: 'secret123',
+      phone: '+56912345678',
+    }),
   })
-  check('register con telefono responde 201', regSell.status === 201, regSell.status)
+  check(
+    'register con telefono responde 201',
+    regSell.status === 201,
+    regSell.status
+  )
 
   const sellerLogin = await api('/auth/login', {
     method: 'POST',
@@ -64,20 +79,36 @@ async function main() {
     { method: 'POST', body: JSON.stringify({}) },
     sellerPair.token
   )
-  check('become-seller sin telefono -> 400', becomeNoPhone.status === 400, becomeNoPhone.status)
+  check(
+    'become-seller sin telefono -> 400',
+    becomeNoPhone.status === 400,
+    becomeNoPhone.status
+  )
 
   const becomeAgain = await api(
     '/auth/become-seller',
     { method: 'POST', body: JSON.stringify({ phone: '+56912345678' }) },
     sellerPair.token
   )
-  check('become-seller es idempotente -> 200', becomeAgain.status === 200, becomeAgain.status)
+  check(
+    'become-seller es idempotente -> 200',
+    becomeAgain.status === 200,
+    becomeAgain.status
+  )
 
-  const patchPhone = await api('/auth/me', {
-    method: 'PATCH',
-    body: JSON.stringify({ phone: '+56987654321' }),
-  }, seller.token)
-  check('PATCH /auth/me actualiza telefono', patchPhone.status === 200, patchPhone.status)
+  const patchPhone = await api(
+    '/auth/me',
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ phone: '+56987654321' }),
+    },
+    seller.token
+  )
+  check(
+    'PATCH /auth/me actualiza telefono',
+    patchPhone.status === 200,
+    patchPhone.status
+  )
 
   const badLogin = await api('/auth/login', {
     method: 'POST',
@@ -99,7 +130,11 @@ async function main() {
   check(
     'login devuelve par token + refresh_token',
     freshLogin.status === 200 && !!pair.token && !!pair.refresh_token,
-    { status: freshLogin.status, hasToken: !!pair.token, hasRefresh: !!pair.refresh_token }
+    {
+      status: freshLogin.status,
+      hasToken: !!pair.token,
+      hasRefresh: !!pair.refresh_token,
+    }
   )
 
   const rotated = await api('/auth/refresh', {
@@ -149,7 +184,10 @@ async function main() {
     body: JSON.stringify({ email: buyerEmail, password: 'secret123' }),
   })
   const reloginPair = (await relogin.json()) as { token: string }
-  check('re-login del comprador -> 200', relogin.status === 200 && !!reloginPair.token)
+  check(
+    're-login del comprador -> 200',
+    relogin.status === 200 && !!reloginPair.token
+  )
 
   // La comparación de iat contra token_valid_after es estricta y en segundos:
   // se cruza el borde de segundo como hace el demo de la API.
@@ -166,7 +204,11 @@ async function main() {
     },
     reloginPair.token
   )
-  check('PATCH /auth/password -> 200 ok', changed.status === 200, changed.status)
+  check(
+    'PATCH /auth/password -> 200 ok',
+    changed.status === 200,
+    changed.status
+  )
 
   const oldToken = await api('/auth/me', {}, reloginPair.token)
   check(
@@ -220,7 +262,11 @@ async function main() {
     },
     newPair.token
   )
-  check('nueva contraseña corta -> 400', shortNew.status === 400, shortNew.status)
+  check(
+    'nueva contraseña corta -> 400',
+    shortNew.status === 400,
+    shortNew.status
+  )
 
   summary()
 }

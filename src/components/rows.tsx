@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
-import { Image, Text, View } from 'react-native'
+import { memo, useState, type ReactNode } from 'react'
+import { Text, View } from 'react-native'
+import { Image } from 'expo-image'
 import { ChevronRight } from 'lucide-react-native'
 import { resolveImageUrl } from '@/utils/errors'
 import { useThemeColors } from '@/hooks/useThemeColors'
@@ -10,6 +11,8 @@ import { StatusBadge } from '@/components/fields'
 import { AppPressable, CARD_SURFACE, rowSurface } from '@/components/ui-kit'
 import { DISPLAY, NUMERIC } from '@/constants/typography'
 import { CARD_WIDTH } from '@/constants/layout'
+import { MOTION } from '@/constants/motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -23,9 +26,12 @@ import type { Car } from '@/types/car'
 import type { Notification } from '@/types/notification'
 import type { Reservation } from '@/types/reservation'
 import { NOTIFICATION_LABELS } from '@/constants/notification-ui'
-import { notificationAction, type NotificationArea } from '@/utils/notifications'
+import {
+  notificationAction,
+  type NotificationArea,
+} from '@/utils/notifications'
 
-export function CarPhoto({
+function CarPhotoImpl({
   uri,
   name,
   variant = 'card',
@@ -35,6 +41,7 @@ export function CarPhoto({
   variant?: 'card' | 'row'
 }) {
   const [failed, setFailed] = useState(false)
+  const reduceMotion = useReduceMotion()
   const resolved = resolveImageUrl(uri)
   const isRow = variant === 'row'
   const box = isRow ? 'h-16 w-16' : 'aspect-[3/2] w-full'
@@ -58,10 +65,16 @@ export function CarPhoto({
 
   return (
     <View className={`${box} overflow-hidden rounded-lg bg-muted`}>
+      {/* expo-image cachea en memoria y en disco: volver al catálogo o abrir el
+          detalle ya no vuelve a bajar la misma foto. El fundido de entrada
+          respeta el presupuesto de movimiento de la app. */}
       <Image
-        className="h-full w-full"
-        source={{ uri: resolved }}
-        resizeMode="cover"
+        style={{ width: '100%', height: '100%' }}
+        source={resolved}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={resolved}
+        transition={reduceMotion ? 0 : MOTION.reveal}
         accessible={false}
         onError={() => setFailed(true)}
       />
@@ -72,7 +85,7 @@ export function CarPhoto({
 const CAR_CARD_CLASS = `flex-1 gap-3 p-3 ${CARD_SURFACE}`
 const CAR_CARD_STYLE = { maxWidth: CARD_WIDTH }
 
-export function CarCard({
+function CarCardImpl({
   car,
   onPress,
   footer,
@@ -122,7 +135,7 @@ export function CarCard({
   )
 }
 
-export function CarRow({
+function CarRowImpl({
   car,
   meta,
   trailing,
@@ -152,7 +165,7 @@ export function CarRow({
   )
 }
 
-export function CarListRow({
+function CarListRowImpl({
   car,
   onPress,
   first = false,
@@ -193,7 +206,10 @@ export function CarListRow({
           escritorio la fila mide más de mil píxeles y con todo el dato pegado
           a la izquierda el resto era aire. */}
       <View className="items-end">
-        <Text style={NUMERIC} className="text-base font-semibold text-foreground">
+        <Text
+          style={NUMERIC}
+          className="text-base font-semibold text-foreground"
+        >
           {formatUSD(car.price_per_day)}
         </Text>
         <Text className="text-xs text-muted-foreground">por día</Text>
@@ -213,7 +229,7 @@ const COLUMN = {
   action: 'w-40 items-end',
 } as const
 
-export function ReservationColumns({
+function ReservationColumnsImpl({
   audience,
   first = true,
 }: {
@@ -258,7 +274,7 @@ function paymentLine(reservation: Reservation) {
   }`
 }
 
-export function ReservationRow({
+function ReservationRowImpl({
   reservation,
   action,
   onPress,
@@ -390,7 +406,10 @@ export function ReservationRow({
           {formatDays(days)} · {paymentLine(reservation)}
         </Text>
         <View className="flex-row items-center gap-2">
-          <Text style={NUMERIC} className="text-sm font-semibold text-foreground">
+          <Text
+            style={NUMERIC}
+            className="text-sm font-semibold text-foreground"
+          >
             {amount}
           </Text>
           {onPress ? <ChevronRight size={20} color={colors.mutedText} /> : null}
@@ -418,7 +437,7 @@ export function ReservationRow({
   )
 }
 
-export function NotificationRow({
+function NotificationRowImpl({
   notification,
   area,
   onPress,
@@ -490,3 +509,15 @@ export function NotificationRow({
     </AppPressable>
   )
 }
+
+// Las filas se memoizan: el padre re-renderiza al abrir un sheet, escribir en
+// un filtro o cambiar de selección, y con listas paginadas de 20+ filas eso se
+// paga en cada tecla. Todas reciben datos planos y callbacks estables, así que
+// la comparación superficial alcanza.
+export const CarPhoto = memo(CarPhotoImpl)
+export const CarCard = memo(CarCardImpl)
+export const CarRow = memo(CarRowImpl)
+export const CarListRow = memo(CarListRowImpl)
+export const ReservationColumns = memo(ReservationColumnsImpl)
+export const ReservationRow = memo(ReservationRowImpl)
+export const NotificationRow = memo(NotificationRowImpl)

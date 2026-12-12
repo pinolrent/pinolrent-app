@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import Animated from 'react-native-reanimated'
 import { Car as CarIcon } from 'lucide-react-native'
 import { View, FlatList, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -22,12 +23,15 @@ import {
 } from '@/components/ui-kit'
 import { ListFooter } from '@/components/admin-list'
 import { DateField } from '@/components/DateField'
+import { enterFade } from '@/constants/motion'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
 
 const PAGE_SIZE = 10
 
 export default function CatalogScreen() {
   const router = useRouter()
   const { isPhone } = useBreakpoints()
+  const reduceMotion = useReduceMotion()
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [startFilterError, setStartFilterError] = useState<string | null>(null)
@@ -54,7 +58,11 @@ export default function CatalogScreen() {
       end_date: params.end_date,
     })
     setDatesOpen(false)
-  }, [params.start_date, params.end_date])
+    // Se limpian al consumirlos: si quedan en la URL, volver al inicio y buscar
+    // las mismas fechas no vuelve a aplicar nada y siguen los filtros que el
+    // usuario tocó a mano en el catálogo.
+    router.setParams({ start_date: '', end_date: '' })
+  }, [params.start_date, params.end_date, router])
   const {
     data,
     isLoading,
@@ -112,20 +120,26 @@ export default function CatalogScreen() {
     ? getApiErrorMessage(error, 'Error al cargar el catálogo')
     : null
 
+  // El listado llega paginado y la API responde un array sin total: con más
+  // páginas por cargar el subtítulo no puede decir cuántos hay en total.
+  const more = Boolean(hasNextPage)
   const countLabel = `${cars.length} ${
-    cars.length === 1 ? 'auto mostrado' : 'autos mostrados'
-  }`
+    cars.length === 1 ? 'auto' : 'autos'
+  }${more ? ' cargados · hay más' : ''}`
   const subtitle = filtered
-    ? `${cars.length} ${cars.length === 1 ? 'resultado' : 'resultados'} · ${formatDate(filters.start_date!)} → ${formatDate(filters.end_date!)}`
+    ? `${cars.length} ${cars.length === 1 ? 'resultado' : 'resultados'}${more ? ' · hay más' : ''} · ${formatDate(filters.start_date!)} → ${formatDate(filters.end_date!)}`
     : countLabel
 
-  const renderItem = ({ item, index }: { item: Car; index: number }) => (
-    <CarListRow
-      car={item}
-      first={index === 0}
-      last={index === cars.length - 1}
-      onPress={() => router.push(`/(authenticated)/(buyer)/car/${item.id}`)}
-    />
+  const renderItem = useCallback(
+    ({ item, index }: { item: Car; index: number }) => (
+      <CarListRow
+        car={item}
+        first={index === 0}
+        last={index === cars.length - 1}
+        onPress={() => router.push(`/(authenticated)/(buyer)/car/${item.id}`)}
+      />
+    ),
+    [cars.length, router]
   )
 
   return (
@@ -177,7 +191,10 @@ export default function CatalogScreen() {
         <View
           className={`flex-row items-center justify-between gap-3 px-4 py-1 ${CARD_SURFACE}`}
         >
-          <Text numberOfLines={1} className="flex-1 text-sm text-muted-foreground">
+          <Text
+            numberOfLines={1}
+            className="flex-1 text-sm text-muted-foreground"
+          >
             {filtered
               ? `Del ${formatDate(filters.start_date!)} al ${formatDate(filters.end_date!)}`
               : 'Sin filtro de fechas'}
@@ -220,55 +237,58 @@ export default function CatalogScreen() {
           centered
         />
       ) : (
-        <ListGroup fill bordered={false}>
-          <FlatList
-            className="flex-1"
-            data={cars}
-            keyExtractor={(item) => String(item.id)}
-            renderItem={renderItem}
-            contentContainerStyle={{ flexGrow: 1 }}
-            refreshControl={
-              <AppRefreshControl
-                refreshing={isRefetching}
-                onRefresh={() => refetch()}
-              />
-            }
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) loadNextPage()
-            }}
-            onEndReachedThreshold={0.4}
-            ListEmptyComponent={
-              <EmptyState
-                icon={CarIcon}
-                title={
-                  filtered
-                    ? 'Ningún auto libre en esas fechas'
-                    : 'Todavía no hay autos publicados'
-                }
-                description={
-                  filtered
-                    ? 'Probá con otro rango de fechas o mirá todos los autos disponibles.'
-                    : 'Cuando un vendedor publique un auto, va a aparecer acá para reservarlo.'
-                }
-                action={
-                  filtered ? (
-                    <AppButton variant="outline" onPress={clearFilters}>
-                      Ver todos los autos
-                    </AppButton>
-                  ) : null
-                }
-              />
-            }
-            ListFooterComponent={
-              <ListFooter
-                hasNextPage={Boolean(hasNextPage)}
-                isFetchingNextPage={isFetchingNextPage}
-                isFetchNextPageError={isFetchNextPageError}
-                onLoadMore={loadNextPage}
-              />
-            }
-          />
-        </ListGroup>
+        // El paso de skeleton a contenido era un corte seco.
+        <Animated.View entering={enterFade(reduceMotion)} className="flex-1">
+          <ListGroup fill bordered={false}>
+            <FlatList
+              className="flex-1"
+              data={cars}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={renderItem}
+              contentContainerStyle={{ flexGrow: 1 }}
+              refreshControl={
+                <AppRefreshControl
+                  refreshing={isRefetching}
+                  onRefresh={() => refetch()}
+                />
+              }
+              onEndReached={() => {
+                if (hasNextPage && !isFetchingNextPage) loadNextPage()
+              }}
+              onEndReachedThreshold={0.4}
+              ListEmptyComponent={
+                <EmptyState
+                  icon={CarIcon}
+                  title={
+                    filtered
+                      ? 'Ningún auto libre en esas fechas'
+                      : 'Todavía no hay autos publicados'
+                  }
+                  description={
+                    filtered
+                      ? 'Probá con otro rango de fechas o mirá todos los autos disponibles.'
+                      : 'Cuando un vendedor publique un auto, va a aparecer acá para reservarlo.'
+                  }
+                  action={
+                    filtered ? (
+                      <AppButton variant="outline" onPress={clearFilters}>
+                        Ver todos los autos
+                      </AppButton>
+                    ) : null
+                  }
+                />
+              }
+              ListFooterComponent={
+                <ListFooter
+                  hasNextPage={Boolean(hasNextPage)}
+                  isFetchingNextPage={isFetchingNextPage}
+                  isFetchNextPageError={isFetchNextPageError}
+                  onLoadMore={loadNextPage}
+                />
+              }
+            />
+          </ListGroup>
+        </Animated.View>
       )}
     </ScreenShell>
   )

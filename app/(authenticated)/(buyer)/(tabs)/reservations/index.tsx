@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
+import Animated from 'react-native-reanimated'
 import { FlatList, Text, View } from 'react-native'
 import { Link, useLocalSearchParams, useRouter } from 'expo-router'
 import { useMyReservations } from '@/hooks/useReservations'
@@ -20,6 +21,8 @@ import {
 import { CalendarDays } from 'lucide-react-native'
 import { SkeletonList } from '@/components/Skeleton'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
+import { useReduceMotion } from '@/hooks/useReduceMotion'
+import { enterFade } from '@/constants/motion'
 
 function canCancel(reservation: Reservation) {
   return reservation.status === 'pending' && !reservation.payment
@@ -27,6 +30,7 @@ function canCancel(reservation: Reservation) {
 
 export default function ReservationsScreen() {
   const router = useRouter()
+  const reduceMotion = useReduceMotion()
   const { contentWidth } = useBreakpoints()
   // La tabla fija 688px de columnas más la celda del auto: por debajo de
   // 880 el auto queda aplastado y las tarjetas leen mejor.
@@ -68,66 +72,63 @@ export default function ReservationsScreen() {
   const detailHref = (id: number) =>
     `/(authenticated)/(buyer)/reservations/${id}`
 
-  const renderItem = ({
-    item,
-    index,
-  }: {
-    item: Reservation
-    index: number
-  }) => {
-    const cancellable = canCancel(item)
+  const renderItem = useCallback(
+    ({ item, index }: { item: Reservation; index: number }) => {
+      const cancellable = canCancel(item)
 
-    if (showTable) {
-      const last = index === reservations.length - 1
+      if (showTable) {
+        const last = index === reservations.length - 1
+
+        return (
+          <View>
+            <ReservationRow
+              reservation={item}
+              columns
+              audience="buyer"
+              first={index === 0}
+              last={last && !cancellable}
+              action={
+                <Link href={detailHref(item.id)} asChild>
+                  <AppPressable
+                    accessibilityRole="link"
+                    accessibilityLabel="Ver detalle de la reserva"
+                    className="min-h-11 justify-center"
+                  >
+                    <Text className="text-sm text-primary">Ver detalle</Text>
+                  </AppPressable>
+                </Link>
+              }
+            />
+            {cancellable && (
+              <View
+                className={`border-x border-b border-border bg-muted/40 px-4 py-3 ${
+                  last ? 'rounded-b-xl' : ''
+                }`}
+              >
+                <CancelReservationBlock reservation={item} />
+              </View>
+            )}
+          </View>
+        )
+      }
 
       return (
         <View>
           <ReservationRow
             reservation={item}
-            columns
             audience="buyer"
-            first={index === 0}
-            last={last && !cancellable}
+            onPress={() => router.push(detailHref(item.id))}
             action={
-              <Link href={detailHref(item.id)} asChild>
-                <AppPressable
-                  accessibilityRole="link"
-                  accessibilityLabel="Ver detalle de la reserva"
-                  className="min-h-11 justify-center"
-                >
-                  <Text className="text-sm text-primary">Ver detalle</Text>
-                </AppPressable>
-              </Link>
+              cancellable ? (
+                <CancelReservationBlock reservation={item} />
+              ) : undefined
             }
           />
-          {cancellable && (
-            <View
-              className={`border-x border-b border-border bg-muted/40 px-4 py-3 ${
-                last ? 'rounded-b-xl' : ''
-              }`}
-            >
-              <CancelReservationBlock reservation={item} />
-            </View>
-          )}
         </View>
       )
-    }
-
-    return (
-      <View>
-        <ReservationRow
-          reservation={item}
-          audience="buyer"
-          onPress={() => router.push(detailHref(item.id))}
-          action={
-            cancellable ? (
-              <CancelReservationBlock reservation={item} />
-            ) : undefined
-          }
-        />
-      </View>
-    )
-  }
+    },
+    [reservations.length, showTable, router]
+  )
 
   return (
     <ScreenShell
@@ -152,7 +153,10 @@ export default function ReservationsScreen() {
           centered
         />
       ) : (
-        <View className="flex-1 gap-3">
+        <Animated.View
+          entering={enterFade(reduceMotion)}
+          className="flex-1 gap-3"
+        >
           <SuccessNote message={createdNotice} />
           <FlatList
             className="flex-1"
@@ -204,7 +208,7 @@ export default function ReservationsScreen() {
               />
             }
           />
-        </View>
+        </Animated.View>
       )}
     </ScreenShell>
   )

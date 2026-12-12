@@ -32,7 +32,11 @@ const READ_FILTERS: { value: 'unread' | ''; label: string }[] = [
   { value: 'unread', label: 'Sin leer' },
 ]
 
-export default function NotificationsScreen({ area }: { area: NotificationArea }) {
+export default function NotificationsScreen({
+  area,
+}: {
+  area: NotificationArea
+}) {
   const router = useRouter()
   const [readFilter, setReadFilter] = useState<'unread' | ''>('')
   const filters = readFilter === 'unread' ? { unread: true } : {}
@@ -134,7 +138,10 @@ export default function NotificationsScreen({ area }: { area: NotificationArea }
               }
               action={
                 readFilter === 'unread' ? (
-                  <AppButton variant="outline" onPress={() => setReadFilter('')}>
+                  <AppButton
+                    variant="outline"
+                    onPress={() => setReadFilter('')}
+                  >
                     Ver todas
                   </AppButton>
                 ) : null

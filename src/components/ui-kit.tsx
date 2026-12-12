@@ -76,6 +76,9 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 const PRESSED_STYLE = { opacity: 0.7, transform: [{ scale: 0.98 }] }
+// Con movimiento reducido el feedback se queda en el cambio de opacidad: el
+// pulsado se sigue viendo, pero nada se mueve.
+const PRESSED_STYLE_REDUCED = { opacity: 0.7 }
 
 export function AppButton({
   children,
@@ -134,6 +137,7 @@ export function AppPressable({
 }) {
   const { hovered, hoverProps } = useHover()
   const colors = useThemeColors()
+  const reduceMotion = useReduceMotion()
 
   return (
     <Pressable
@@ -145,7 +149,11 @@ export function AppPressable({
       }`}
       style={(state) => [
         typeof style === 'function' ? style(state) : style,
-        state.pressed ? PRESSED_STYLE : null,
+        state.pressed
+          ? reduceMotion
+            ? PRESSED_STYLE_REDUCED
+            : PRESSED_STYLE
+          : null,
       ]}
     >
       {children}
@@ -399,9 +407,7 @@ export function Metric({
     <>
       <View className="flex-row items-start justify-between gap-2">
         <Text className="flex-1 text-sm text-muted-foreground">{label}</Text>
-        {onPress ? (
-          <ChevronRight size={16} color={colors.mutedText} />
-        ) : null}
+        {onPress ? <ChevronRight size={16} color={colors.mutedText} /> : null}
       </View>
       <Text style={NUMERIC} className={`text-2xl font-bold ${tone}`}>
         {value}

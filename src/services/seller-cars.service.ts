@@ -19,7 +19,5 @@ export const sellerCarsService = {
     api.patch<Car>(`/seller/cars/${id}`, data).then((r) => r.data),
 
   remove: (id: number) =>
-    api
-      .delete<{ status: string }>(`/seller/cars/${id}`)
-      .then((r) => r.data),
+    api.delete<{ status: string }>(`/seller/cars/${id}`).then((r) => r.data),
 }

@@ -58,9 +58,7 @@ export default function AdminCarsScreen() {
     void fetchNextPage()
   }
 
-  const applyFilters = (
-    nextActive: 'active' | 'inactive' | '' = active
-  ) => {
+  const applyFilters = (nextActive: 'active' | 'inactive' | '' = active) => {
     const q = search.trim()
     setFilters({
       q: q || undefined,
@@ -133,14 +131,14 @@ export default function AdminCarsScreen() {
             data={cars}
             keyExtractor={(item) => String(item.id)}
             renderItem={({ item, index }) => (
-                                <AdminCarRow
+              <AdminCarRow
                 first={index === 0}
                 last={index === cars.length - 1}
-                    car={item}
-                    onPress={() =>
-                      router.push(`/(authenticated)/admin/cars/${item.id}`)
-                    }
-                  />
+                car={item}
+                onPress={() =>
+                  router.push(`/(authenticated)/admin/cars/${item.id}`)
+                }
+              />
             )}
             refreshControl={
               <AppRefreshControl
@@ -155,7 +153,9 @@ export default function AdminCarsScreen() {
             ListEmptyComponent={
               <EmptyState
                 icon={Car}
-                title={hasFilters ? 'Ningún auto coincide' : 'Todavía no hay autos'}
+                title={
+                  hasFilters ? 'Ningún auto coincide' : 'Todavía no hay autos'
+                }
                 description={
                   hasFilters
                     ? 'Probá con otro texto o cambió el filtro de estado.'

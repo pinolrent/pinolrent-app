@@ -23,7 +23,11 @@ export const buyerNav: NavItem[] = [
     href: '/(authenticated)/(buyer)/notifications',
     icon: 'notifications',
   },
-  { label: 'Perfil', href: '/(authenticated)/(buyer)/profile', icon: 'profile' },
+  {
+    label: 'Perfil',
+    href: '/(authenticated)/(buyer)/profile',
+    icon: 'profile',
+  },
 ]
 
 export const sellerNav: NavItem[] = [

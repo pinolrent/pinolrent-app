@@ -44,7 +44,9 @@ export const adminService = {
     api.get<AdminUser>(`/admin/users/${id}`).then((r) => r.data),
 
   setUserSuspended: (id: number, suspended: boolean) =>
-    api.patch<AdminUser>(`/admin/users/${id}`, { suspended }).then((r) => r.data),
+    api
+      .patch<AdminUser>(`/admin/users/${id}`, { suspended })
+      .then((r) => r.data),
 
   setUserSeller: (id: number, seller: boolean) =>
     api

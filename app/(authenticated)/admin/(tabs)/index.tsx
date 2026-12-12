@@ -34,11 +34,7 @@ export default function AdminPanelScreen() {
     : null
 
   return (
-    <ScreenShell
-      title="Panel"
-      width={isWide ? 'default' : 'form'}
-      scroll
-    >
+    <ScreenShell title="Panel" width={isWide ? 'default' : 'form'} scroll>
       {isLoading ? (
         <SkeletonList count={4} variant="row" label="Cargando las métricas" />
       ) : isError || !data ? (

@@ -173,9 +173,7 @@ export function useAdminAudit(filters: AdminAuditFilters = {}) {
 }
 
 // Vista de auditoría de notificaciones: cada nota que recibió una cuenta.
-export function useAdminNotifications(
-  filters: AdminNotificationFilters = {}
-) {
+export function useAdminNotifications(filters: AdminNotificationFilters = {}) {
   return useAdminList(queryKeys.adminNotifications(filters), (offset) =>
     adminService.notifications({ ...filters, limit: ADMIN_PAGE_SIZE, offset })
   )

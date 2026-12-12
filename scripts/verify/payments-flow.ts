@@ -20,12 +20,19 @@ async function main() {
     'secret123'
   )
   const admin = await registerOrLoginAdmin()
-  check('login buyer, seller y admin entregan token', !!buyer.token && !!seller.token && !!admin.token)
+  check(
+    'login buyer, seller y admin entregan token',
+    !!buyer.token && !!seller.token && !!admin.token
+  )
 
   const car = await createCar(seller.token, `pago_${stamp}`, {
     price_per_day: 45000,
   })
-  check('POST /seller/cars crea auto activo', car.id > 0 && car.active === true, car)
+  check(
+    'POST /seller/cars crea auto activo',
+    car.id > 0 && car.active === true,
+    car
+  )
 
   const start = isoDaysFromNow(1)
   const end = isoDaysFromNow(3)
@@ -34,7 +41,11 @@ async function main() {
     '/reservations',
     {
       method: 'POST',
-      body: JSON.stringify({ car_id: car.id, start_date: start, end_date: end }),
+      body: JSON.stringify({
+        car_id: car.id,
+        start_date: start,
+        end_date: end,
+      }),
     },
     buyer.token
   )
@@ -159,7 +170,11 @@ async function main() {
     detailBody
   )
 
-  const sellerDetail = await api(`/reservations/${created.id}`, {}, seller.token)
+  const sellerDetail = await api(
+    `/reservations/${created.id}`,
+    {},
+    seller.token
+  )
   check(
     'GET /reservations/{id} como vendedor dueño -> 200',
     sellerDetail.status === 200

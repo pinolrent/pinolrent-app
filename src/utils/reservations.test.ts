@@ -98,9 +98,9 @@ describe('isValidReservationRange', () => {
   const today = '2026-09-22'
 
   it('accepts a bookable range', () => {
-    expect(
-      isValidReservationRange('2026-09-27', '2026-09-30', today)
-    ).toBe(true)
+    expect(isValidReservationRange('2026-09-27', '2026-09-30', today)).toBe(
+      true
+    )
   })
 
   it('rejects incomplete, past or oversized ranges', () => {
@@ -145,7 +145,9 @@ describe('buyerNextStep', () => {
 
   it('asks for the proof once the seller accepts', () => {
     expect(buyerNextStep(reservation('accepted')).action).toBe(true)
-    expect(buyerNextStep(reservation('accepted')).label).toContain('comprobante')
+    expect(buyerNextStep(reservation('accepted')).label).toContain(
+      'comprobante'
+    )
   })
 
   it('asks for a new proof when the payment was rejected', () => {
@@ -159,9 +161,9 @@ describe('buyerNextStep', () => {
       label: 'Tu pago está en revisión',
       action: false,
     })
-    expect(buyerNextStep(reservation('accepted', payment('approved'))).label).toBe(
-      'Pago validado: falta la confirmación del admin'
-    )
+    expect(
+      buyerNextStep(reservation('accepted', payment('approved'))).label
+    ).toBe('Pago validado: falta la confirmación del admin')
   })
 
   it('describes the closed states without action', () => {

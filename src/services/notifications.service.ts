@@ -1,8 +1,5 @@
 import api from './api'
-import type {
-  Notification,
-  NotificationFilters,
-} from '@/types/notification'
+import type { Notification, NotificationFilters } from '@/types/notification'
 
 // El listado de notificaciones NO viene con envoltura paginated: el API
 // responde un array plano. Axios omite los parámetros en `undefined` pero
@@ -13,7 +10,5 @@ export const notificationsService = {
     api.get<Notification[]>('/notifications', { params }).then((r) => r.data),
 
   markRead: (id: number) =>
-    api
-      .patch<Notification>(`/notifications/${id}/read`)
-      .then((r) => r.data),
+    api.patch<Notification>(`/notifications/${id}/read`).then((r) => r.data),
 }

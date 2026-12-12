@@ -112,33 +112,33 @@ export default function AdminReservationsScreen() {
             data={reservations}
             keyExtractor={(item) => String(item.id)}
             renderItem={({ item, index }) => (
-                                <AdminReservationRow
+              <AdminReservationRow
                 first={index === 0}
                 last={index === reservations.length - 1}
-                    reservation={item}
-                    action={
-                      item.status === 'accepted' ? (
-                        <>
-                          <AdminConfirmReservationBlock
-                            reservationId={item.id}
-                            carName={item.car_name}
-                            onDone={() =>
-                              setNotice(`Reserva #${item.id} confirmada`)
-                            }
-                          />
-                          <AdminRequestCorrectionBlock
-                            reservationId={item.id}
-                            carName={item.car_name}
-                            onDone={() =>
-                              setNotice(
-                                `Reserva #${item.id}: se pidió un comprobante nuevo`
-                              )
-                            }
-                          />
-                        </>
-                      ) : undefined
-                    }
-                  />
+                reservation={item}
+                action={
+                  item.status === 'accepted' ? (
+                    <>
+                      <AdminConfirmReservationBlock
+                        reservationId={item.id}
+                        carName={item.car_name}
+                        onDone={() =>
+                          setNotice(`Reserva #${item.id} confirmada`)
+                        }
+                      />
+                      <AdminRequestCorrectionBlock
+                        reservationId={item.id}
+                        carName={item.car_name}
+                        onDone={() =>
+                          setNotice(
+                            `Reserva #${item.id}: se pidió un comprobante nuevo`
+                          )
+                        }
+                      />
+                    </>
+                  ) : undefined
+                }
+              />
             )}
             refreshControl={
               <AppRefreshControl
@@ -165,10 +165,7 @@ export default function AdminReservationsScreen() {
                 }
                 action={
                   status ? (
-                    <AppButton
-                      variant="outline"
-                      onPress={() => setStatus('')}
-                    >
+                    <AppButton variant="outline" onPress={() => setStatus('')}>
                       Ver todas
                     </AppButton>
                   ) : null

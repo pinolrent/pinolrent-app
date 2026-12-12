@@ -94,7 +94,10 @@ describe('computeCropRect', () => {
         for (const scale of [1, 1.3, 2.5, 5]) {
           const effectiveScale =
             Math.max(frameWidth / imageWidth, frameHeight / imageHeight) * scale
-          const boundX = Math.max(0, (imageWidth * effectiveScale - frameWidth) / 2)
+          const boundX = Math.max(
+            0,
+            (imageWidth * effectiveScale - frameWidth) / 2
+          )
           const boundY = Math.max(
             0,
             (imageHeight * effectiveScale - frameHeight) / 2
@@ -122,7 +125,9 @@ describe('computeCropRect', () => {
             expect(rect!.originX).toBeGreaterThanOrEqual(0)
             expect(rect!.originY).toBeGreaterThanOrEqual(0)
             expect(rect!.originX + rect!.width).toBeLessThanOrEqual(imageWidth)
-            expect(rect!.originY + rect!.height).toBeLessThanOrEqual(imageHeight)
+            expect(rect!.originY + rect!.height).toBeLessThanOrEqual(
+              imageHeight
+            )
           }
         }
       }
@@ -179,23 +184,23 @@ describe('computeCropRect', () => {
 
 describe('cropOutputSize', () => {
   it('scales a phone photo down to the maximum side', () => {
-    expect(cropOutputSize({ originX: 0, originY: 0, width: 4032, height: 3024 })).toEqual(
-      { width: 1280, height: 960 }
-    )
+    expect(
+      cropOutputSize({ originX: 0, originY: 0, width: 4032, height: 3024 })
+    ).toEqual({ width: 1280, height: 960 })
   })
 
   it('keeps a small crop untouched', () => {
-    expect(cropOutputSize({ originX: 0, originY: 0, width: 300, height: 200 })).toEqual(
-      { width: 300, height: 200 }
-    )
+    expect(
+      cropOutputSize({ originX: 0, originY: 0, width: 300, height: 200 })
+    ).toEqual({ width: 300, height: 200 })
   })
 
   it('caps the longest side whatever the orientation', () => {
-    expect(cropOutputSize({ originX: 0, originY: 0, width: 960, height: 1280 })).toEqual(
-      { width: 960, height: 1280 }
-    )
-    expect(cropOutputSize({ originX: 0, originY: 0, width: 4000, height: 2000 })).toEqual(
-      { width: 1280, height: 640 }
-    )
+    expect(
+      cropOutputSize({ originX: 0, originY: 0, width: 960, height: 1280 })
+    ).toEqual({ width: 960, height: 1280 })
+    expect(
+      cropOutputSize({ originX: 0, originY: 0, width: 4000, height: 2000 })
+    ).toEqual({ width: 1280, height: 640 })
   })
 })

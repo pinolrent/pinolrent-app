@@ -20,7 +20,11 @@ async function main() {
     photo_url: 'https://example.com/auto.jpg',
     price_per_day: 38000,
   })
-  check('POST /seller/cars -> 201 active con owner', car.id > 0 && car.active === true, car)
+  check(
+    'POST /seller/cars -> 201 active con owner',
+    car.id > 0 && car.active === true,
+    car
+  )
 
   const badName = await api(
     '/seller/cars',
@@ -84,7 +88,10 @@ async function main() {
   )
 
   const catalog = await api(`/cars/${car.id}`)
-  check('auto inactivo no visible en GET /cars/{id} -> 404', catalog.status === 404)
+  check(
+    'auto inactivo no visible en GET /cars/{id} -> 404',
+    catalog.status === 404
+  )
 
   const on = await api(
     `/seller/cars/${car.id}`,
@@ -102,7 +109,7 @@ async function main() {
 
   const buyer = await registerOrLogin(
     `compra_mg_${stamp}@example.com`,
-    'secret123',
+    'secret123'
   )
   const reservation = await api(
     '/reservations',

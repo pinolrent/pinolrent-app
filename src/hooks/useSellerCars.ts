@@ -12,9 +12,7 @@ import { queryKeys } from '@/constants/query-keys'
 import { LIST_PAGE_SIZE } from '@/constants/lists'
 import type { Car } from '@/types/car'
 
-function invalidateCarCaches(
-  queryClient: ReturnType<typeof useQueryClient>
-) {
+function invalidateCarCaches(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ['seller-cars'] })
   queryClient.invalidateQueries({ queryKey: ['cars'] })
   queryClient.invalidateQueries({ queryKey: ['car'] })

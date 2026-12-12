@@ -63,19 +63,18 @@ export default function AdminNotificationsScreen() {
     setUnreadOnly(false)
     setFilters({})
   }
-  const hasFilters = Boolean(
-    filters.kind || filters.user_id || filters.unread
-  )
+  const hasFilters = Boolean(filters.kind || filters.user_id || filters.unread)
 
-  const applyFilters = (next: {
-    kind?: NotificationKind | ''
-    unread?: boolean
-  } = {}) => {
+  const applyFilters = (
+    next: {
+      kind?: NotificationKind | ''
+      unread?: boolean
+    } = {}
+  ) => {
     const parsed = Number(userId.trim())
     setFilters({
       kind: (next.kind ?? kind) || undefined,
-      user_id:
-        userId.trim() && Number.isFinite(parsed) ? parsed : undefined,
+      user_id: userId.trim() && Number.isFinite(parsed) ? parsed : undefined,
       unread: (next.unread ?? unreadOnly) || undefined,
     })
   }
@@ -91,7 +90,9 @@ export default function AdminNotificationsScreen() {
   return (
     <ScreenShell
       title="Notificaciones"
-      subtitle={isLoading ? undefined : `${entries.length} de ${total} en total`}
+      subtitle={
+        isLoading ? undefined : `${entries.length} de ${total} en total`
+      }
     >
       <View className="pb-3">
         <AppCard>

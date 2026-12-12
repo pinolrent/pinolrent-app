@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @import 'uniwind';
 @layer base {
   body {
@@ -35,73 +35,73 @@
 @layer theme {
   :root {
     @variant light {
-      --color-primary: #004D91;
-      --color-primary-foreground: #FFFFFF;
+      --color-primary: #004d91;
+      --color-primary-foreground: #ffffff;
       /* La rampa de marca se conserva sin consumidores: documenta la
          escala construida en OKLCH y anclada al azul del arte. */
-      --color-blue-50: #F3F7FC;
-      --color-blue-100: #E2ECF9;
-      --color-blue-200: #C5DAF2;
-      --color-blue-300: #A2C1E4;
-      --color-blue-400: #6F9CCF;
-      --color-blue-500: #427CBA;
-      --color-blue-600: #1F62A4;
-      --color-blue-700: #004D91;
-      --color-blue-800: #003D77;
-      --color-blue-900: #002E59;
-      --color-card: #FFFFFF;
-      --color-secondary: #E2ECF9;
-      --color-secondary-foreground: #003D77;
-      --color-background: #FFFFFF;
-      --color-muted: #F1F4F7;
-      --color-muted-foreground: #616A74;
-      --color-destructive: #C81E1E;
-      --color-success: #15803D;
-      --color-warning: #B45309;
-      --color-foreground: #13191F;
-      --color-border: #DCE2E9;
-      --color-input: #DCE2E9;
-      --color-ring: #004D91;
-      --color-accent: #F3F7FC;
-      --color-accent-foreground: #003D77;
-      --color-overlay: #141B24;
-      --color-tint-warning: #FEF3C7;
-      --color-tint-success: #DCFCE7;
-      --color-tint-destructive: #FEE2E2;
+      --color-blue-50: #f3f7fc;
+      --color-blue-100: #e2ecf9;
+      --color-blue-200: #c5daf2;
+      --color-blue-300: #a2c1e4;
+      --color-blue-400: #6f9ccf;
+      --color-blue-500: #427cba;
+      --color-blue-600: #1f62a4;
+      --color-blue-700: #004d91;
+      --color-blue-800: #003d77;
+      --color-blue-900: #002e59;
+      --color-card: #ffffff;
+      --color-secondary: #e2ecf9;
+      --color-secondary-foreground: #003d77;
+      --color-background: #ffffff;
+      --color-muted: #f1f4f7;
+      --color-muted-foreground: #616a74;
+      --color-destructive: #c81e1e;
+      --color-success: #15803d;
+      --color-warning: #b45309;
+      --color-foreground: #13191f;
+      --color-border: #dce2e9;
+      --color-input: #dce2e9;
+      --color-ring: #004d91;
+      --color-accent: #f3f7fc;
+      --color-accent-foreground: #003d77;
+      --color-overlay: #141b24;
+      --color-tint-warning: #fef3c7;
+      --color-tint-success: #dcfce7;
+      --color-tint-destructive: #fee2e2;
     }
 
     @variant dark {
-      --color-primary: #6F9CCF;
-      --color-primary-foreground: #0A121B;
-      --color-blue-50: #002E59;
-      --color-blue-100: #003D77;
-      --color-blue-200: #004D91;
-      --color-blue-300: #1F62A4;
-      --color-blue-400: #427CBA;
-      --color-blue-500: #6F9CCF;
-      --color-blue-600: #A2C1E4;
-      --color-blue-700: #C5DAF2;
-      --color-blue-800: #E2ECF9;
-      --color-blue-900: #F3F7FC;
-      --color-card: #151F2A;
-      --color-secondary: #1F2A36;
-      --color-secondary-foreground: #E4E8ED;
-      --color-background: #0A121B;
-      --color-muted: #1F2A36;
-      --color-muted-foreground: #9CA6B1;
-      --color-destructive: #F87171;
-      --color-success: #4ADE80;
-      --color-warning: #FBBF24;
-      --color-foreground: #E4E8ED;
-      --color-border: #2B394A;
-      --color-input: #2B394A;
-      --color-ring: #6F9CCF;
-      --color-accent: #1F2A36;
-      --color-accent-foreground: #E4E8ED;
-      --color-overlay: #03060C;
+      --color-primary: #6f9ccf;
+      --color-primary-foreground: #0a121b;
+      --color-blue-50: #002e59;
+      --color-blue-100: #003d77;
+      --color-blue-200: #004d91;
+      --color-blue-300: #1f62a4;
+      --color-blue-400: #427cba;
+      --color-blue-500: #6f9ccf;
+      --color-blue-600: #a2c1e4;
+      --color-blue-700: #c5daf2;
+      --color-blue-800: #e2ecf9;
+      --color-blue-900: #f3f7fc;
+      --color-card: #151f2a;
+      --color-secondary: #1f2a36;
+      --color-secondary-foreground: #e4e8ed;
+      --color-background: #0a121b;
+      --color-muted: #1f2a36;
+      --color-muted-foreground: #9ca6b1;
+      --color-destructive: #f87171;
+      --color-success: #4ade80;
+      --color-warning: #fbbf24;
+      --color-foreground: #e4e8ed;
+      --color-border: #2b394a;
+      --color-input: #2b394a;
+      --color-ring: #6f9ccf;
+      --color-accent: #1f2a36;
+      --color-accent-foreground: #e4e8ed;
+      --color-overlay: #03060c;
       --color-tint-warning: #422006;
-      --color-tint-success: #052E16;
-      --color-tint-destructive: #450A0A;
+      --color-tint-success: #052e16;
+      --color-tint-destructive: #450a0a;
     }
   }
 }
