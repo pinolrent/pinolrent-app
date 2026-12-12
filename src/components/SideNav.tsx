@@ -15,7 +15,8 @@ function navPath(href: string) {
   return href
     .split('/')
     .filter(
-      (segment) => segment && !(segment.startsWith('(') && segment.endsWith(')'))
+      (segment) =>
+        segment && !(segment.startsWith('(') && segment.endsWith(')'))
     )
     .join('/')
 }

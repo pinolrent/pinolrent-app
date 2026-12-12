@@ -98,11 +98,7 @@ export default function BuyerHomeScreen() {
   const upcomingStep = upcoming ? buyerNextStep(upcoming) : null
 
   const gridItem =
-    columns === 3
-      ? 'min-w-[280px]'
-      : columns === 2
-        ? 'min-w-[240px]'
-        : 'w-full'
+    columns === 3 ? 'min-w-[280px]' : columns === 2 ? 'min-w-[240px]' : 'w-full'
 
   return (
     <ScreenShell title="Inicio" width={isWide ? 'default' : 'form'} scroll>

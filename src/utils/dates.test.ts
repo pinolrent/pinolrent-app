@@ -88,7 +88,10 @@ describe('daysBetween', () => {
 
 describe('validateDateRangeInput', () => {
   it('deja pasar el par vacío y el par completo', () => {
-    expect(validateDateRangeInput('', '')).toEqual({ startError: null, endError: null })
+    expect(validateDateRangeInput('', '')).toEqual({
+      startError: null,
+      endError: null,
+    })
     expect(validateDateRangeInput('2026-10-01', '2026-10-05')).toEqual({
       startError: null,
       endError: null,

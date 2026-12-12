@@ -399,9 +399,7 @@ export function Metric({
     <>
       <View className="flex-row items-start justify-between gap-2">
         <Text className="flex-1 text-sm text-muted-foreground">{label}</Text>
-        {onPress ? (
-          <ChevronRight size={16} color={colors.mutedText} />
-        ) : null}
+        {onPress ? <ChevronRight size={16} color={colors.mutedText} /> : null}
       </View>
       <Text style={NUMERIC} className={`text-2xl font-bold ${tone}`}>
         {value}

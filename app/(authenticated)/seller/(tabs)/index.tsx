@@ -84,7 +84,9 @@ export default function SellerHomeScreen() {
         <View className="gap-6">
           {toAnswer > 0 ? (
             <AppCard
-              onPress={() => router.push('/(authenticated)/seller/reservations')}
+              onPress={() =>
+                router.push('/(authenticated)/seller/reservations')
+              }
               accessibilityLabel="Ver las reservas por responder"
             >
               <View className="flex-row items-center justify-between gap-3">

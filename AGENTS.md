@@ -212,21 +212,21 @@ copy in Spanish.
 
 ## Testing
 
-* Unit: `src/utils/*.test.ts` (plus `src/constants/theme-colors.test.ts`) run by `vitest`. Add/extend cases for every `utils/` change.
-* Flows: `scripts/verify/*.ts` exercise the live API end to end with auto-registered unique users
-(`registerOrLogin`, and `registerOrLoginAdmin` for the `/admin/*` surface), `isoDaysFromNow()` for
-dates — never hardcode calendar dates — and built-in retry on `429`. `check`/`summary` report
-pass/fail with non-zero exit. Helpers live in `_helpers.ts`.
-* CI (`.github/workflows/ci.yml`): `check` job (`typecheck + lint + test`) and `verify` job that boots
-pinolrent-api from `main` on `:8132` with `ADMIN_EMAILS=verify-admin@example.com` and runs
-`npm run verify`.
+- Unit: `src/utils/*.test.ts` (plus `src/constants/theme-colors.test.ts`) run by `vitest`. Add/extend cases for every `utils/` change.
+- Flows: `scripts/verify/*.ts` exercise the live API end to end with auto-registered unique users
+  (`registerOrLogin`, and `registerOrLoginAdmin` for the `/admin/*` surface), `isoDaysFromNow()` for
+  dates — never hardcode calendar dates — and built-in retry on `429`. `check`/`summary` report
+  pass/fail with non-zero exit. Helpers live in `_helpers.ts`.
+- CI (`.github/workflows/ci.yml`): `check` job (`typecheck + lint + test`) and `verify` job that boots
+  pinolrent-api from `main` on `:8132` with `ADMIN_EMAILS=verify-admin@example.com` and runs
+  `npm run verify`.
 
 ## Commit and PR conventions
 
-* Prefix: `feat:`, `fix:`, `docs:`, `build:`, `ci:`, `test:`, `style:`, `chore:`
-* Keep commits focused — one area per commit. Split tooling/docs/CI/tests into separate commits.
-* Commit body: describe what changed, no conversational context or chat references.
-* Commit messages, PR titles and PR bodies are in English, like this file. Only user-facing
+- Prefix: `feat:`, `fix:`, `docs:`, `build:`, `ci:`, `test:`, `style:`, `chore:`
+- Keep commits focused — one area per commit. Split tooling/docs/CI/tests into separate commits.
+- Commit body: describe what changed, no conversational context or chat references.
+- Commit messages, PR titles and PR bodies are in English, like this file. Only user-facing
   copy and the release notes the user reads stay in Spanish.
-* No `Co-authored-by` trailer.
-* Do not push directly to `main` — work on a branch and open a PR.
+- No `Co-authored-by` trailer.
+- Do not push directly to `main` — work on a branch and open a PR.

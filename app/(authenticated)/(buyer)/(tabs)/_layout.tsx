@@ -41,7 +41,9 @@ export default function BuyerTabsLayout() {
               : tabBarColors(theme)),
           }}
         >
-          <Tabs.Protected guard={!!token && Boolean(user?.roles?.includes('buyer'))}>
+          <Tabs.Protected
+            guard={!!token && Boolean(user?.roles?.includes('buyer'))}
+          >
             <Tabs.Screen
               name="index"
               options={{

@@ -9,12 +9,23 @@ import {
 
 async function main() {
   const stamp = Date.now()
-  const seller = await registerOrLogin(`vende_${stamp}@example.com`, 'secret123', '+56912345678')
-  const buyer = await registerOrLogin(`compra_${stamp}@example.com`, 'secret123')
+  const seller = await registerOrLogin(
+    `vende_${stamp}@example.com`,
+    'secret123',
+    '+56912345678'
+  )
+  const buyer = await registerOrLogin(
+    `compra_${stamp}@example.com`,
+    'secret123'
+  )
   check('login buyer y seller entregan token', !!buyer.token && !!seller.token)
 
   const car = await createCar(seller.token, `reserva_${stamp}`)
-  check('auto creado para probar reservas', car.id > 0 && car.active === true, car)
+  check(
+    'auto creado para probar reservas',
+    car.id > 0 && car.active === true,
+    car
+  )
 
   const start = isoDaysFromNow(1)
   const end = isoDaysFromNow(3)
@@ -23,7 +34,11 @@ async function main() {
     '/reservations',
     {
       method: 'POST',
-      body: JSON.stringify({ car_id: car.id, start_date: start, end_date: end }),
+      body: JSON.stringify({
+        car_id: car.id,
+        start_date: start,
+        end_date: end,
+      }),
     },
     buyer.token
   )
@@ -44,7 +59,11 @@ async function main() {
     '/reservations',
     {
       method: 'POST',
-      body: JSON.stringify({ car_id: car.id, start_date: start, end_date: end }),
+      body: JSON.stringify({
+        car_id: car.id,
+        start_date: start,
+        end_date: end,
+      }),
     },
     buyer.token
   )
@@ -54,7 +73,11 @@ async function main() {
     '/reservations',
     {
       method: 'POST',
-      body: JSON.stringify({ car_id: car.id, start_date: end, end_date: start }),
+      body: JSON.stringify({
+        car_id: car.id,
+        start_date: end,
+        end_date: start,
+      }),
     },
     buyer.token
   )
@@ -90,7 +113,11 @@ async function main() {
     '/reservations',
     {
       method: 'POST',
-      body: JSON.stringify({ car_id: car.id, start_date: start, end_date: end }),
+      body: JSON.stringify({
+        car_id: car.id,
+        start_date: start,
+        end_date: end,
+      }),
     },
     buyer.token
   )
@@ -134,7 +161,11 @@ async function main() {
       sellerBody.some((r) => r.id === recreated.id)
   )
 
-  const sellerPage1 = await api('/seller/reservations?limit=1', {}, seller.token)
+  const sellerPage1 = await api(
+    '/seller/reservations?limit=1',
+    {},
+    seller.token
+  )
   const sellerPage1Body = (await sellerPage1.json()) as { id: number }[]
   const sellerPage2 = await api(
     '/seller/reservations?limit=1&offset=1',
@@ -152,7 +183,11 @@ async function main() {
     { page1: sellerPage1Body, page2: sellerPage2Body }
   )
 
-  await api(`/reservations/${recreated.id}/cancel`, { method: 'PATCH' }, buyer.token)
+  await api(
+    `/reservations/${recreated.id}/cancel`,
+    { method: 'PATCH' },
+    buyer.token
+  )
 
   summary()
 }

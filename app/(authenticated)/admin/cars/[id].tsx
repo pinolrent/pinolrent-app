@@ -42,9 +42,9 @@ export default function AdminCarDetailScreen() {
   const [notice, setNotice] = useTransientNotice()
   const [editOpen, setEditOpen] = useState(false)
 
-  const car = data?.pages.flatMap((page) => page.items).find(
-    (item) => item.id === idNum
-  )
+  const car = data?.pages
+    .flatMap((page) => page.items)
+    .find((item) => item.id === idNum)
 
   const errorMessage = isError
     ? getApiErrorMessage(error, 'Error al cargar el auto')
@@ -115,7 +115,10 @@ export default function AdminCarDetailScreen() {
                 {formatPricePerDay(car.price_per_day)}
               </Text>
               {car.owner_email ? (
-                <Text numberOfLines={1} className="text-sm text-muted-foreground">
+                <Text
+                  numberOfLines={1}
+                  className="text-sm text-muted-foreground"
+                >
                   {car.owner_email}
                 </Text>
               ) : null}

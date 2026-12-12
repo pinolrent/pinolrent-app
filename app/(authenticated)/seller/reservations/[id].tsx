@@ -73,10 +73,7 @@ export default function SellerReservationDetailScreen() {
   )
 
   return (
-    <Animated.View
-      entering={enterFade(reduceMotion)}
-      className="flex-1"
-    >
+    <Animated.View entering={enterFade(reduceMotion)} className="flex-1">
       <ScreenShell topInset={false}>
         <ScrollView
           className="flex-1"

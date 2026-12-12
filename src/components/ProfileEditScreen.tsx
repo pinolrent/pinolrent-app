@@ -52,7 +52,10 @@ export function ProfileEditScreen() {
 
   const onSave = () => {
     const trimmed = phone.trim()
-    const error = validatePhone(trimmed, Boolean(user?.roles?.includes('seller')))
+    const error = validatePhone(
+      trimmed,
+      Boolean(user?.roles?.includes('seller'))
+    )
     setPhoneError(error)
     if (error) {
       phoneRef.current?.focus()

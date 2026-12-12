@@ -22,7 +22,9 @@ export default function BuyerLayout() {
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Protected guard={!!token && Boolean(user?.roles?.includes('buyer'))}>
+      <Stack.Protected
+        guard={!!token && Boolean(user?.roles?.includes('buyer'))}
+      >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="car/[id]"

@@ -3,9 +3,7 @@ import { useRouter } from 'expo-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { authService } from '@/services/auth.service'
 import { homeHref } from '@/utils/roles'
-import type {
-  ChangePasswordRequest,
-} from '@/types/auth'
+import type { ChangePasswordRequest } from '@/types/auth'
 
 interface LoginInput {
   email: string

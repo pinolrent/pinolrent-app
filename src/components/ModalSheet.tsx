@@ -106,9 +106,7 @@ export function ModalSheet({
     <Modal
       visible={visible}
       transparent
-      animationType={
-        reduceMotion ? 'none' : isDesktop ? 'fade' : 'slide'
-      }
+      animationType={reduceMotion ? 'none' : isDesktop ? 'fade' : 'slide'}
       onRequestClose={requestClose}
     >
       <View

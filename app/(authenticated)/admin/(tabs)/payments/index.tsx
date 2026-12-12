@@ -69,7 +69,9 @@ export default function AdminPaymentsScreen() {
   return (
     <ScreenShell
       title="Pagos"
-      subtitle={isLoading ? undefined : `${payments.length} de ${total} en total`}
+      subtitle={
+        isLoading ? undefined : `${payments.length} de ${total} en total`
+      }
     >
       <View className="pb-3">
         <AppCard>

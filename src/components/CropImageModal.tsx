@@ -9,11 +9,7 @@ import Animated, {
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { AppButton, FormError } from '@/components/ui-kit'
 import { useReduceMotion } from '@/hooks/useReduceMotion'
-import {
-  computeCropRect,
-  cropOutputSize,
-  CropRect,
-} from '@/utils/image-crop'
+import { computeCropRect, cropOutputSize, CropRect } from '@/utils/image-crop'
 
 const MIN_SCALE = 1
 const MAX_SCALE = 5
@@ -125,7 +121,9 @@ export function CropImageModal({
   // fuera de la pantalla.
   const maxFrameWidth = Math.min(screenWidth - 32, MAX_FRAME_WIDTH)
   const maxFrameHeight = Math.max(160, screenHeight * 0.42)
-  const frameWidth = Math.round(Math.min(maxFrameWidth, maxFrameHeight * aspect))
+  const frameWidth = Math.round(
+    Math.min(maxFrameWidth, maxFrameHeight * aspect)
+  )
   const frameHeight = Math.round(frameWidth / aspect)
   const baseScale = Math.max(frameWidth / width, frameHeight / height)
   const displayWidth = width * baseScale

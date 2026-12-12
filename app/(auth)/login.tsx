@@ -22,7 +22,9 @@ import { PasswordHelpSheet } from '@/components/PasswordHelpSheet'
 import { useThemeColors } from '@/hooks/useThemeColors'
 
 export default function LoginScreen() {
-  const { passwordChanged } = useLocalSearchParams<{ passwordChanged?: string }>()
+  const { passwordChanged } = useLocalSearchParams<{
+    passwordChanged?: string
+  }>()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

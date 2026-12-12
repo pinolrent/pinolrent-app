@@ -125,7 +125,9 @@ export default function AdminUserDetailScreen() {
 
             <ConfirmAction
               label={
-                isSeller ? 'Quitar la opción de vender' : 'Habilitar como vendedor'
+                isSeller
+                  ? 'Quitar la opción de vender'
+                  : 'Habilitar como vendedor'
               }
               variant="outline"
               title={isSeller ? 'Quitar vendedor' : 'Habilitar vendedor'}
@@ -141,7 +143,9 @@ export default function AdminUserDetailScreen() {
               }
               onDone={() =>
                 setNotice(
-                  isSeller ? 'Se quitó la opción de vender' : 'Ahora es vendedor'
+                  isSeller
+                    ? 'Se quitó la opción de vender'
+                    : 'Ahora es vendedor'
                 )
               }
             />

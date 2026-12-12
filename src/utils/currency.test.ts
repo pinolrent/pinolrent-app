@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { formatPrice, formatPricePerDay, formatUSD, formatUSDExact } from './currency'
+import {
+  formatPrice,
+  formatPricePerDay,
+  formatUSD,
+  formatUSDExact,
+} from './currency'
 
 describe('formatUSD', () => {
   it('converts cents to dollars with the local currency prefix', () => {

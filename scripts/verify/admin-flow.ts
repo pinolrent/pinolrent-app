@@ -65,11 +65,7 @@ async function main() {
   const buyerBody = (await buyerMe.json()) as { id: number }
   check('buyer de prueba creado', buyerMe.status === 200 && buyerBody.id > 0)
 
-  const buyerList = await api(
-    `/admin/users?q=${buyerBody.id}`,
-    {},
-    admin.token
-  )
+  const buyerList = await api(`/admin/users?q=${buyerBody.id}`, {}, admin.token)
   const buyerListBody = (await buyerList.json()) as ListResponse<{
     id: number
     email: string
@@ -235,7 +231,8 @@ async function main() {
   check(
     'quitar vendedor con reservas futuras -> 409',
     revokeWithReservations.status === 409 &&
-      revokeWithBody.error === 'user has future reservations, cannot revoke seller',
+      revokeWithBody.error ===
+        'user has future reservations, cannot revoke seller',
     revokeWithBody
   )
 
@@ -283,7 +280,10 @@ async function main() {
     { method: 'DELETE' },
     admin.token
   )
-  check('DELETE /admin/cars/{id} sin reservas -> 200', deleteSpare.status === 200)
+  check(
+    'DELETE /admin/cars/{id} sin reservas -> 200',
+    deleteSpare.status === 200
+  )
 
   // Reservas: filtros y contexto resuelto.
   const reservations = await api(
@@ -300,7 +300,9 @@ async function main() {
     'GET /admin/reservations?status=pending&car_id -> items con buyer_email y car_name',
     reservations.status === 200 &&
       reservationsBody.items.every((item) => item.status === 'pending') &&
-      reservationsBody.items.every((item) => Boolean(item.buyer_email) && Boolean(item.car_name)),
+      reservationsBody.items.every(
+        (item) => Boolean(item.buyer_email) && Boolean(item.car_name)
+      ),
     reservationsBody.items[0]
   )
 
@@ -309,7 +311,10 @@ async function main() {
     {},
     admin.token
   )
-  check('GET /admin/reservations?status inválido -> 400', badStatus.status === 400)
+  check(
+    'GET /admin/reservations?status inválido -> 400',
+    badStatus.status === 400
+  )
 
   const payments = await api('/admin/payments?limit=5', {}, admin.token)
   const paymentsBody = (await payments.json()) as ListResponse<{
@@ -328,7 +333,10 @@ async function main() {
     {},
     admin.token
   )
-  check('GET /admin/payments?status inválido -> 400', badPaymentFilter.status === 400)
+  check(
+    'GET /admin/payments?status inválido -> 400',
+    badPaymentFilter.status === 400
+  )
 
   // Auditoría: las decisiones de este mismo flujo tienen que estar.
   const audit = await api('/admin/audit?limit=20', {}, admin.token)
@@ -415,7 +423,8 @@ async function main() {
   const inactiveBody = (await inactiveCar.json()) as { id: number }[]
   check(
     'el auto desactivado no aparece en el catálogo público',
-    inactiveCar.status === 200 && !inactiveBody.some((item) => item.id === car.id)
+    inactiveCar.status === 200 &&
+      !inactiveBody.some((item) => item.id === car.id)
   )
 
   summary()

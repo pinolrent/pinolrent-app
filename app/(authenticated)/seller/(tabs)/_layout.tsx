@@ -41,7 +41,9 @@ export default function SellerTabsLayout() {
               : tabBarColors(theme)),
           }}
         >
-          <Tabs.Protected guard={!!token && Boolean(user?.roles?.includes('seller'))}>
+          <Tabs.Protected
+            guard={!!token && Boolean(user?.roles?.includes('seller'))}
+          >
             <Tabs.Screen
               name="index"
               options={{

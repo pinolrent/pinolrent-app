@@ -81,7 +81,11 @@ export function ScreenShell({
         {scroll ? (
           <ScrollView
             className="flex-1"
-            contentContainerStyle={{ flexGrow: 1, gap: vertical, paddingBottom: 4 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              gap: vertical,
+              paddingBottom: 4,
+            }}
             keyboardShouldPersistTaps="handled"
           >
             {children}

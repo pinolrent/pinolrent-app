@@ -63,9 +63,7 @@ export function ProfilePasswordScreen() {
   const eye = (
     <AppPressable
       accessibilityRole="button"
-      accessibilityLabel={
-        show ? 'Ocultar contraseñas' : 'Mostrar contraseñas'
-      }
+      accessibilityLabel={show ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
       onPress={() => setShow((v) => !v)}
       className="min-h-11 min-w-11 items-center justify-center rounded-lg"
     >

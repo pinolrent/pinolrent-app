@@ -53,7 +53,9 @@ export function StatusBadge({
   } as const
   return (
     <View className={`rounded-full px-2 py-0.5 ${tones[tone].bg}`}>
-      <Text className={`text-xs font-semibold ${tones[tone].text}`}>{children}</Text>
+      <Text className={`text-xs font-semibold ${tones[tone].text}`}>
+        {children}
+      </Text>
     </View>
   )
 }

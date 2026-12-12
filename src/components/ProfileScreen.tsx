@@ -17,7 +17,11 @@ import { BecomeSellerSheet } from '@/components/BecomeSellerSheet'
 import { useBreakpoints } from '@/hooks/useBreakpoints'
 import { useThemeColors } from '@/hooks/useThemeColors'
 
-export function ProfileScreen({ area }: { area: 'buyer' | 'seller' | 'admin' }) {
+export function ProfileScreen({
+  area,
+}: {
+  area: 'buyer' | 'seller' | 'admin'
+}) {
   const router = useRouter()
   const colors = useThemeColors()
   const { isWide, isDesktop } = useBreakpoints()
@@ -203,9 +207,7 @@ export function ProfileScreen({ area }: { area: 'buyer' | 'seller' | 'admin' }) 
     >
       {isWide ? (
         <View className="flex-row items-start gap-6">
-          <View className={`w-80 ${CARD_SURFACE} p-4`}>
-            {identity}
-          </View>
+          <View className={`w-80 ${CARD_SURFACE} p-4`}>{identity}</View>
           <View className="flex-1">{groups}</View>
         </View>
       ) : (

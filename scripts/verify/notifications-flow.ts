@@ -68,10 +68,13 @@ async function main() {
   )
 
   const requestedNotif = unreadBody.find(
-    (n) =>
-      n.kind === 'reservation.requested' && n.reservation_id === created.id
+    (n) => n.kind === 'reservation.requested' && n.reservation_id === created.id
   )
-  check('la notificación buscada existe para marcar', !!requestedNotif, requestedNotif)
+  check(
+    'la notificación buscada existe para marcar',
+    !!requestedNotif,
+    requestedNotif
+  )
   if (!requestedNotif) {
     summary()
     return
@@ -97,11 +100,7 @@ async function main() {
   )
   check('PATCH repetido -> 200 idempotent', readAgain.status === 200)
 
-  const stillUnread = await api(
-    '/notifications?unread=true',
-    {},
-    seller.token
-  )
+  const stillUnread = await api('/notifications?unread=true', {}, seller.token)
   const stillBody = (await stillUnread.json()) as Notification[]
   check(
     'después de leer, desaparece de unread=true',

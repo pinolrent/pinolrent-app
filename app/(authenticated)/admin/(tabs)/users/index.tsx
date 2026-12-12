@@ -120,14 +120,14 @@ export default function AdminUsersScreen() {
           data={users}
           keyExtractor={(item) => String(item.id)}
           renderItem={({ item, index }) => (
-                            <AdminUserRow
-                first={index === 0}
-                last={index === users.length - 1}
-                  user={item}
-                  onPress={() =>
-                    router.push(`/(authenticated)/admin/users/${item.id}`)
-                  }
-                />
+            <AdminUserRow
+              first={index === 0}
+              last={index === users.length - 1}
+              user={item}
+              onPress={() =>
+                router.push(`/(authenticated)/admin/users/${item.id}`)
+              }
+            />
           )}
           refreshControl={
             <AppRefreshControl
@@ -143,7 +143,9 @@ export default function AdminUsersScreen() {
             <EmptyState
               icon={Users}
               title={
-                hasFilters ? 'Ninguna cuenta coincide' : 'Todavía no hay cuentas'
+                hasFilters
+                  ? 'Ninguna cuenta coincide'
+                  : 'Todavía no hay cuentas'
               }
               description={
                 hasFilters

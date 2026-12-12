@@ -35,7 +35,9 @@ export async function api(
   })
   for (let i = 0; i < retries && res.status === 429; i++) {
     const wait = Number(res.headers.get('Retry-After') ?? 2)
-    await new Promise((r) => setTimeout(r, (Number.isFinite(wait) ? wait : 2) * 1000))
+    await new Promise((r) =>
+      setTimeout(r, (Number.isFinite(wait) ? wait : 2) * 1000)
+    )
     res = await fetch(`${API_URL}${path}`, {
       ...init,
       headers: {
@@ -71,7 +73,8 @@ export async function registerOrLogin(
 
 // El rol admin sale solo de ADMIN_EMAILS del API: si la cuenta no lo tiene,
 // el flujo no puede correr y conviene decirlo con claridad.
-export const ADMIN_EMAIL = process.env.VERIFY_ADMIN_EMAIL ?? 'verify-admin@example.com'
+export const ADMIN_EMAIL =
+  process.env.VERIFY_ADMIN_EMAIL ?? 'verify-admin@example.com'
 
 export async function registerOrLoginAdmin(): Promise<{ token: string }> {
   const session = await registerOrLogin(ADMIN_EMAIL, 'secret123')

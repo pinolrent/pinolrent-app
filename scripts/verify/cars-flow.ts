@@ -3,7 +3,11 @@ import { api, check, createCar, registerOrLogin, summary } from './_helpers'
 const STAMP = Date.now()
 
 async function main() {
-  const seller = await registerOrLogin(`vende_${Date.now()}@example.com`, 'secret123', '+56912345678')
+  const seller = await registerOrLogin(
+    `vende_${Date.now()}@example.com`,
+    'secret123',
+    '+56912345678'
+  )
   check('login seller devuelve token', !!seller.token)
 
   const carA = await createCar(seller.token, `catalogo_${STAMP}_A`)
@@ -28,7 +32,8 @@ async function main() {
   const allBody = (await all.json()) as { id: number; name: string }[]
   check(
     'GET /cars sin token es público y lista el auto',
-    all.status === 200 && allBody.some((c) => c.id === carA.id && c.name === carA.name)
+    all.status === 200 &&
+      allBody.some((c) => c.id === carA.id && c.name === carA.name)
   )
 
   const detail = await api(`/cars/${carA.id}`)
