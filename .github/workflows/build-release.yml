@@ -194,9 +194,54 @@ jobs:
           path: ./pinolrent-${{ steps.ver.outputs.version }}.${{ matrix.artifact }}
           retention-days: 30
 
+  # Unsigned .ipa. No Apple Developer Program account yet, so the runner cannot
+  # sign: the archive is packed as is and Sideloadly/AltStore re-signs it with an
+  # Apple ID. Once there is an account, `eas build -p ios` replaces this job.
+  build-ios:
+    name: build ipa
+    needs: validate
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          NODE_ENV=development npm ci
+          npm install -g eas-cli@18
+
+      # Same source as the Android job: the api url is embedded at bundle time.
+      - name: Load the api url from EAS
+        run: |
+          RAW=$(eas env:get production --variable-name EXPO_PUBLIC_API_URL --non-interactive --format short)
+          URL=$(printf '%s\n' "$RAW" | sed -n 's/^EXPO_PUBLIC_API_URL=//p')
+          if [ -z "$URL" ]; then
+            echo "EXPO_PUBLIC_API_URL is not set in the EAS production environment." >&2
+            exit 1
+          fi
+          echo "::add-mask::$URL"
+          echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Build the unsigned ipa
+        run: bash scripts/release/build-unsigned-ipa.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pinolrent-ipa
+          path: ./pinolrent-*.ipa
+          retention-days: 30
+
   create-release:
     name: create release
-    needs: build
+    needs: [build, build-ios]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -234,6 +279,7 @@ jobs:
           files: |
             pinolrent-${{ steps.build-info.outputs.version }}.apk
             pinolrent-${{ steps.build-info.outputs.version }}.aab
+            pinolrent-${{ steps.build-info.outputs.version }}.ipa
           body_path: changelog.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -249,6 +295,10 @@ jobs:
             echo ""
             echo "- [apk](${{ github.server_url }}/${{ github.repository }}/releases/download/v$VERSION/pinolrent-$VERSION.apk) sideload / pruebas en telefono"
             echo "- [aab](${{ github.server_url }}/${{ github.repository }}/releases/download/v$VERSION/pinolrent-$VERSION.aab) Play Console"
+            echo "- [ipa](${{ github.server_url }}/${{ github.repository }}/releases/download/v$VERSION/pinolrent-$VERSION.ipa) sin firmar: se firma con Sideloadly y una cuenta de Apple"
+            echo ""
+            echo "El ipa sale sin firmar porque todavia no hay Apple Developer Program: la app se instala en el iPhone"
+            echo "despues de firmarla con Sideloadly/AltStore (una cuenta de Apple gratis sirve, dura 7 dias)."
             echo ""
             echo "Siguiente version: \`npm run version:bump patch\` + \`git push origin v<version>\`."
           } >> "$GITHUB_STEP_SUMMARY"

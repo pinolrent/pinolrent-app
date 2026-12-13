@@ -3,18 +3,26 @@
 Genera los binarios de produccion desde GitHub Actions
 (`.github/workflows/build-release.yml`), con disparo manual:
 
-| Archivo                   | Formato            | Destino                                       |
-| ------------------------- | ------------------ | --------------------------------------------- |
-| `pinolrent-<version>.apk` | APK                | instalacion directa / sideload (no va a Play) |
-| `pinolrent-<version>.aab` | Android App Bundle | Play Store Console                            |
+| Archivo                   | Formato            | Destino                                                     |
+| ------------------------- | ------------------ | ----------------------------------------------------------- |
+| `pinolrent-<version>.apk` | APK                | instalacion directa / sideload (no va a Play)               |
+| `pinolrent-<version>.aab` | Android App Bundle | Play Store Console                                          |
+| `pinolrent-<version>.ipa` | iOS sin firmar     | se firma con Sideloadly y una cuenta de Apple, no App Store |
 
-La compilacion corre en el runner (`eas build --local`), asi que no consume minutos de EAS.
+La compilacion de Android corre en el runner (`eas build --local`), asi que no consume minutos de
+EAS. El `.ipa` sale de un job en `macos-15` que hace `expo prebuild` + `xcodebuild` en el propio
+runner (`scripts/release/build-unsigned-ipa.sh`), sin credenciales de Apple.
 
-iOS queda fuera: sacar un `.ipa` firmado pide una cuenta de Apple Developer Program (99 USD/anio) y
-solo se compila en macOS, asi que no hay job para eso. Cuando haya cuenta, el circuito es
-`eas credentials -p ios` una vez, un job en `macos-15` con
-`eas build -p ios --profile production --local` para el `.ipa`, y `eas submit -p ios` para subirlo.
-El `app.json` ya lleva `ios.buildNumber` y el permiso de fotos listos para ese dia.
+El `.apk` y el `.aab` llevan solo `arm64-v8a` y `armeabi-v7a` (`android.buildArchs` en el plugin
+`expo-build-properties` de `app.json`), que son las arquitecturas de cualquier telefono real: eso
+baja el APK de 93 a unos 52 MB, porque `x86`/`x86_64` son 41 MB que solo usan los emuladores. El
+perfil `preview` tambien sale arm-only: para probar en un emulador hay que volver a agregar la ABI
+a `buildArchs` o usar `expo run:android` con el nuevo archivo de `prebuild`.
+
+El `.ipa` sale **sin firmar** porque no hay Apple Developer Program: no se instala tal cual, hay que
+pasarlo por Sideloadly/AltStore con una cuenta de Apple (una gratis sirve y dura 7 dias). El dia que
+haya cuenta, el circuito cambia a `eas credentials -p ios` una vez y
+`eas build -p ios --profile production --local`, que firma ad-hoc y ya se instala directo.
 
 **Una sola vez, antes del primer build:**
 
@@ -51,9 +59,10 @@ es lo unico que dispara el build. Tambien puedes correr el workflow a mano desde
 Otra automatizacion: un push a `main` **no** compila. Solo un tag `v*` (o el disparo manual) arma el
 binario, para que los merges normales no gasten 25 minutos de runner.
 
-Al terminar quedan el `.apk` y el `.aab` como artifacts de la corrida, el Release publicado
-(`v<version>`) con los dos archivos adjuntos y un resumen con los links de descarga en la
-pestana Summary de la corrida.
+Al terminar quedan el `.apk`, el `.aab` y el `.ipa` como artifacts de la corrida, el Release
+publicado (`v<version>`) con los tres archivos adjuntos y un resumen con los links de descarga en
+la pestana Summary de la corrida. La landing lee ese Release por la API de GitHub para armar su
+bloque de descarga, asi que un Release sin los tres archivos deja su pagina a medias.
 
 **Subir a Play:** el `.aab` se sube a mano en Play Console → Produccion → Nuevo release. El `.apk`
 es para instalar directo (probarlo en un telefono, compartirlo por link), no se sube a la tienda.
@@ -62,6 +71,12 @@ es para instalar directo (probarlo en un telefono, compartirlo por link), no se 
 
 ```sh
 EXPO_PUBLIC_API_URL=https://tu-api.com npm run build:apk   # o npm run build:aab
+```
+
+El `.ipa` solo se arma en macOS con Xcode y CocoaPods, con el mismo script que usa el workflow:
+
+```sh
+EXPO_PUBLIC_API_URL=https://tu-api.com bash scripts/release/build-unsigned-ipa.sh
 ```
 
 Notas:

@@ -66,9 +66,12 @@ account is not an admin.
 
 Release builds live in `.github/workflows/build-release.yml` and are documented in the README. They
 run on a pushed `v<version>` tag (`npm run release:tag`) or by manual dispatch, and produce
-`pinolrent-<version>.apk` (sideload) and `.aab` (Play) on an `ubuntu-latest` runner. A tag run
-publishes the Release; a manual run leaves it as a draft. iOS is out of scope until there is an
-Apple Developer account. Two rules that are easy to break by hand:
+`pinolrent-<version>.apk` (sideload) and `.aab` (Play) on an `ubuntu-latest` runner, plus
+`pinolrent-<version>.ipa` on a `macos-15` runner (`scripts/release/build-unsigned-ipa.sh`: prebuild +
+`xcodebuild`, no Apple credentials, so the ipa is unsigned and Sideloadly/AltStore has to sign it).
+A tag run publishes the Release; a manual run leaves it as a draft. The sideload apk is arm-only
+(`android.buildArchs` in the `expo-build-properties` plugin) — dropping `x86`/`x86_64` takes it from
+93 MB to ~52 MB, and those two ABIs only exist for emulators. Two rules that are easy to break by hand:
 
 - `app.json` and `package.json` carry the same version; the workflow fails when they disagree.
   `android.versionCode` is manual (`appVersionSource: local`) — Play rejects a repeat, so bump it
