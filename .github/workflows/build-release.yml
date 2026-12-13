@@ -217,6 +217,21 @@ jobs:
           NODE_ENV=development npm ci
           npm install -g eas-cli@18
 
+      # expo-modules-core 55 annotates a protocol conformance with @MainActor
+      # (Swift 6.2 isolated conformances), and the image still defaults to
+      # Xcode 16.4, whose compiler answers "unknown attribute 'MainActor'".
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "No Xcode 26 on this image; expo-modules-core 55 will not compile." >&2
+            ls /Applications | grep Xcode >&2
+            exit 1
+          fi
+          echo "using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
       # Same source as the Android job: the api url is embedded at bundle time.
       - name: Load the api url from EAS
         run: |
