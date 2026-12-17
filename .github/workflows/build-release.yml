@@ -291,6 +291,10 @@ jobs:
           draft: ${{ github.event_name != 'push' }}
           name: 'v${{ steps.build-info.outputs.version }}'
           tag_name: 'v${{ steps.build-info.outputs.version }}'
+          # Without this the tag of a published draft lands on the default
+          # branch, not on the commit these binaries came from, and the tag run
+          # then fails its own "tag matches the version" gate.
+          target_commitish: ${{ github.sha }}
           files: |
             pinolrent-${{ steps.build-info.outputs.version }}.apk
             pinolrent-${{ steps.build-info.outputs.version }}.aab
